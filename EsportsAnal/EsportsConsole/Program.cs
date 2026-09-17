@@ -23,7 +23,7 @@ class Program
         Console.WriteLine("\n--- Все текущие записи в базе ---");
         foreach (var stat in logic.GetAllStats())
         {
-            Console.WriteLine($"Команда: {stat.TeamName} | Карта: {stat.MapName} | Винрейт: {stat.WinRate}% | Игр: {stat.MapsPlayed}");
+            Console.WriteLine($"Команда: {stat.TeamName} | Карта: {stat.MapName} | Винрейт: {stat.Wrate}% | Игр: {stat.MapCount}");
         }
 
         // 3. Тестируем Бизнес-функцию (Сравнение команд на карте, как на HLTV)

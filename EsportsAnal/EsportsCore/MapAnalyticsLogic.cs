@@ -47,3 +47,4 @@ namespace EsportsCore
             return true;
         }
     }
+}

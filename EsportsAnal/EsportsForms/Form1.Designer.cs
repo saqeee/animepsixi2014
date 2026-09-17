@@ -89,6 +89,7 @@
             btnCalculate.TabIndex = 5;
             btnCalculate.Text = "Рассчитать / Сравнить";
             btnCalculate.UseVisualStyleBackColor = true;
+            btnCalculate.Click += btnCalculate_Click;
             // 
             // lblStatsA
             // 

@@ -6,9 +6,10 @@ namespace EsportsCore
 {
     public class MapAnalyticsLogic
     {
-        private List<TeamMapStats> _stats = new List<TeamMapStats>();
+        private List<MapStats> _stats = new List<MapStats>();
         private int _nextId = 1;
 
+        // 1. Создать запись
         public int AddStat(string teamName, string mapName, double winRate, int mapsPlayed, string status)
         {
             var stat = new TeamMapStats
@@ -23,25 +24,13 @@ namespace EsportsCore
             return stat.Id;
         }
 
+        // 2. Получить все записи
         public List<TeamMapStats> GetAllStats()
         {
             return _stats;
         }
 
-        // Метод, который возвращает список уникальных названий команд для ComboBox
-        public List<string> GetAllTeamNames()
-        {
-            return _stats.Select(s => s.TeamName).Distinct().ToList();
-        }
-
-        // Метод поиска статистики команды на конкретной карте
-        public TeamMapStats GetTeamMapStat(string teamName, string mapName)
-        {
-            return _stats.FirstOrDefault(s =>
-                s.TeamName.Equals(teamName, StringComparison.OrdinalIgnoreCase) &&
-                s.MapName.Equals(mapName, StringComparison.OrdinalIgnoreCase));
-        }
-
+        // 3. Обновить запись
         public bool UpdateStat(int id, double newWinRate, int newMapsPlayed)
         {
             var stat = _stats.FirstOrDefault(s => s.Id == id);
@@ -52,6 +41,7 @@ namespace EsportsCore
             return true;
         }
 
+        // 4. Удалить запись
         public bool DeleteStat(int id)
         {
             var stat = _stats.FirstOrDefault(s => s.Id == id);
@@ -61,10 +51,11 @@ namespace EsportsCore
             return true;
         }
 
+        // --- БИЗНЕС-ФУНКЦИЯ (Сравнение команд на карте) ---
         public string CompareTeamsOnMap(string mapName, string teamA, string teamB)
         {
-            var statA = GetTeamMapStat(teamA, mapName);
-            var statB = GetTeamMapStat(teamB, mapName);
+            var statA = _stats.FirstOrDefault(s => s.MapName.ToLower() == mapName.ToLower() && s.TeamName.ToLower() == teamA.ToLower());
+            var statB = _stats.FirstOrDefault(s => s.MapName.ToLower() == mapName.ToLower() && s.TeamName.ToLower() == teamB.ToLower());
 
             if (statA == null || statB == null)
                 return $"Недостаточно данных для сравнения команд {teamA} и {teamB} на карте {mapName}.";

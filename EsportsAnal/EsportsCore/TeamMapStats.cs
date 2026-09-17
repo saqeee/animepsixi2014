@@ -1,13 +1,19 @@
 ﻿namespace EsportsCore
 {
-    public class TeamMapStats
+    public class MapStats
     {
 
-        public int Id { get; set; }
         public string MapName { get; set; }
-        public string TeamName { get; set; }
-        public double Wrate { get; set; }
-        public int MapCount { get; set; }
+        public double Winrate { get; set; }
+        public int MapsPlayed { get; set; }
 
+    }
+    public class Team
+    {
+        public string TeamName { get; set; }
+        public string LogoUrl { get; set; }
+        public int Id { get; set; }
+
+        public List<MapStats> maps { get; set; } = new List<MapStats>();
     }
 }

@@ -28,12 +28,127 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
+            comboBoxTeamA = new ComboBox();
+            comboBoxTeamB = new ComboBox();
+            comboBoxMap = new ComboBox();
+            pictureBoxA = new PictureBox();
+            pictureBoxB = new PictureBox();
+            btnCalculate = new Button();
+            lblStatsA = new Label();
+            lblStatsB = new Label();
+            lblResult = new Label();
+            ((System.ComponentModel.ISupportInitialize)pictureBoxA).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBoxB).BeginInit();
+            SuspendLayout();
+            // 
+            // comboBoxTeamA
+            // 
+            comboBoxTeamA.FormattingEnabled = true;
+            comboBoxTeamA.Location = new Point(13, 12);
+            comboBoxTeamA.Name = "comboBoxTeamA";
+            comboBoxTeamA.Size = new Size(119, 23);
+            comboBoxTeamA.TabIndex = 0;
+            // 
+            // comboBoxTeamB
+            // 
+            comboBoxTeamB.FormattingEnabled = true;
+            comboBoxTeamB.Location = new Point(578, 12);
+            comboBoxTeamB.Name = "comboBoxTeamB";
+            comboBoxTeamB.Size = new Size(120, 23);
+            comboBoxTeamB.TabIndex = 1;
+            // 
+            // comboBoxMap
+            // 
+            comboBoxMap.FormattingEnabled = true;
+            comboBoxMap.Location = new Point(290, 12);
+            comboBoxMap.Name = "comboBoxMap";
+            comboBoxMap.Size = new Size(120, 23);
+            comboBoxMap.TabIndex = 2;
+            // 
+            // pictureBoxA
+            // 
+            pictureBoxA.Location = new Point(12, 41);
+            pictureBoxA.Name = "pictureBoxA";
+            pictureBoxA.Size = new Size(120, 120);
+            pictureBoxA.TabIndex = 3;
+            pictureBoxA.TabStop = false;
+            // 
+            // pictureBoxB
+            // 
+            pictureBoxB.Location = new Point(578, 41);
+            pictureBoxB.Name = "pictureBoxB";
+            pictureBoxB.Size = new Size(120, 120);
+            pictureBoxB.TabIndex = 4;
+            pictureBoxB.TabStop = false;
+            // 
+            // btnCalculate
+            // 
+            btnCalculate.Location = new Point(262, 415);
+            btnCalculate.Name = "btnCalculate";
+            btnCalculate.Size = new Size(177, 23);
+            btnCalculate.TabIndex = 5;
+            btnCalculate.Text = "Рассчитать / Сравнить";
+            btnCalculate.UseVisualStyleBackColor = true;
+            // 
+            // lblStatsA
+            // 
+            lblStatsA.AutoSize = true;
+            lblStatsA.Location = new Point(13, 167);
+            lblStatsA.Name = "lblStatsA";
+            lblStatsA.Size = new Size(15, 15);
+            lblStatsA.TabIndex = 6;
+            lblStatsA.Text = "A";
+            // 
+            // lblStatsB
+            // 
+            lblStatsB.AutoSize = true;
+            lblStatsB.Location = new Point(578, 167);
+            lblStatsB.Name = "lblStatsB";
+            lblStatsB.Size = new Size(14, 15);
+            lblStatsB.TabIndex = 7;
+            lblStatsB.Text = "B";
+            // 
+            // lblResult
+            // 
+            lblResult.AutoSize = true;
+            lblResult.Location = new Point(290, 167);
+            lblResult.Name = "lblResult";
+            lblResult.Size = new Size(39, 15);
+            lblResult.TabIndex = 8;
+            lblResult.Text = "Result";
+            // 
+            // Form1
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(714, 450);
+            Controls.Add(lblResult);
+            Controls.Add(lblStatsB);
+            Controls.Add(lblStatsA);
+            Controls.Add(btnCalculate);
+            Controls.Add(pictureBoxB);
+            Controls.Add(pictureBoxA);
+            Controls.Add(comboBoxMap);
+            Controls.Add(comboBoxTeamB);
+            Controls.Add(comboBoxTeamA);
+            Name = "Form1";
             Text = "Form1";
+            ((System.ComponentModel.ISupportInitialize)pictureBoxA).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBoxB).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
+
+        private ComboBox comboBoxTeamA;
+        private ComboBox comboBoxTeamB;
+        private ComboBox comboBoxMap;
+        private PictureBox pictureBoxA;
+        private PictureBox pictureBoxB;
+        private Button btnCalculate;
+        private Label lblStatsA;
+        private Label lblStatsB;
+        private Label lblResult;
     }
 }

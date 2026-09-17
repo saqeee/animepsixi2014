@@ -1,4 +1,4 @@
-﻿namespace ClassLibrary1
+﻿namespace EsportsCore
 {
     public class Class1
     {

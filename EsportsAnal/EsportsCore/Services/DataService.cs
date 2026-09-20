@@ -26,7 +26,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "Spirit",
-                LogoUrl = "Services\\logo\\spirit.webp",
+                LogoUrl = @"Services\logo\spirit.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 85.0, MatchesPlayed = 10, RoundsWon = 162, RoundsLost = 98 },
@@ -42,7 +42,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "MOUZ",
-                LogoUrl = "https://img-cdn.hltv.org/teamlogo/4494.png",
+                LogoUrl = @"Services\logo\mouz.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 65.0, MatchesPlayed = 8, RoundsWon = 120, RoundsLost = 100 },
@@ -58,7 +58,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "FaZe",
-                LogoUrl = "https://img-cdn.hltv.org/teamlogo/6665.png",
+                LogoUrl = @"Services\logo\faze.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 70.0, MatchesPlayed = 12, RoundsWon = 155, RoundsLost = 110 },

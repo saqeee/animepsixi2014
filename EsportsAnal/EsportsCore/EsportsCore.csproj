@@ -10,4 +10,16 @@
     <Folder Include="Services\logo\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Services\logo\mouz.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Services\logo\spirit.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Services\logo\vitality.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

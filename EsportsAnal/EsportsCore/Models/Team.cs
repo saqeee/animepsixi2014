@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Net;
 
 namespace EsportsCore.Models
 {
@@ -20,5 +21,7 @@ namespace EsportsCore.Models
             MapStats.TryGetValue(mapName.ToLower(), out var stat);
             return stat;
         }
+
+        public Allwinrate GetAllwinrate
     }
 }

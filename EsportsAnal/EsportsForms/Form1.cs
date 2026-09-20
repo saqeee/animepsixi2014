@@ -49,7 +49,6 @@ namespace EsportsForms
             pictureBoxA.BorderStyle = BorderStyle.FixedSingle;
             pictureBoxB.BorderStyle = BorderStyle.FixedSingle;
 
-            // Настройка левой статистики
             lblStatsA.TextAlign = ContentAlignment.TopLeft;
             lblStatsA.Font = new Font("Consolas", 10, FontStyle.Bold);
             lblStatsA.AutoSize = false;
@@ -57,7 +56,6 @@ namespace EsportsForms
             lblStatsA.Location = new Point(pictureBoxA.Left, pictureBoxA.Bottom + 10);
             lblStatsA.BackColor = Color.Transparent;
 
-            // Настройка правой статистики
             lblStatsB.TextAlign = ContentAlignment.TopRight;
             lblStatsB.Font = new Font("Consolas", 10, FontStyle.Bold);
             lblStatsB.AutoSize = false;
@@ -65,7 +63,6 @@ namespace EsportsForms
             lblStatsB.Location = new Point(pictureBoxB.Right - lblStatsB.Width, pictureBoxB.Bottom + 10);
             lblStatsB.BackColor = Color.Transparent;
 
-            // Настройка центрального результата
             lblResult.TextAlign = ContentAlignment.MiddleCenter;
             lblResult.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             lblResult.AutoSize = false;
@@ -79,7 +76,6 @@ namespace EsportsForms
 
         private void LoadInitialData()
         {
-            // Отключаем события на время первоначального заполнения
             comboBoxTeamA.SelectedIndexChanged -= ComboBoxTeamA_SelectedIndexChanged;
             comboBoxTeamB.SelectedIndexChanged -= ComboBoxTeamB_SelectedIndexChanged;
 
@@ -104,11 +100,9 @@ namespace EsportsForms
             if (comboBoxTeamB.Items.Count > 1) comboBoxTeamB.SelectedIndex = 1;
             if (comboBoxMap.Items.Count > 0) comboBoxMap.SelectedIndex = 0;
 
-            // Подключаем события обратно
             comboBoxTeamA.SelectedIndexChanged += ComboBoxTeamA_SelectedIndexChanged;
             comboBoxTeamB.SelectedIndexChanged += ComboBoxTeamB_SelectedIndexChanged;
 
-            // Первоначальная загрузка логотипов
             UpdateTeamLogo(comboBoxTeamA, pictureBoxA);
             UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
         }
@@ -144,7 +138,6 @@ namespace EsportsForms
 
             try
             {
-                // 1. Проверяем, является ли путь ссылкой из сети
                 if (urlOrPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                     urlOrPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
@@ -156,7 +149,6 @@ namespace EsportsForms
                     return;
                 }
 
-                // 2. Локальный файл на диске
                 string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, urlOrPath);
 
                 if (File.Exists(fullPath))
@@ -223,7 +215,6 @@ namespace EsportsForms
                 return;
             }
 
-            // Визуализация победителя
             string winner = result.WinnerName;
             Color winnerColor = winner == teamA ? Color.FromArgb(34, 139, 34) :
                                 winner == teamB ? Color.FromArgb(220, 20, 60) :
@@ -234,7 +225,6 @@ namespace EsportsForms
                              $"{result.Message}\n\n" +
                              $"Разница: {result.WinRateDiff:F1}%";
 
-            // === СТАТИСТИКА СЛЕВА (моноширинный шрифт = ровные колонки) ===
             lblStatsA.ForeColor = Color.FromArgb(255, 255, 255);
             lblStatsA.Text = FormatStatsLeft(
                 result.StatA.WinRate,
@@ -243,7 +233,6 @@ namespace EsportsForms
                 result.StatA.RoundsLost
             );
 
-            // === СТАТИСТИКА СПРАВА (зеркально) ===
             lblStatsB.ForeColor = Color.FromArgb(255,255,255);
             lblStatsB.Text = FormatStatsRight(
                 result.StatB.WinRate,

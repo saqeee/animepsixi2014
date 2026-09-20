@@ -11,7 +11,7 @@ namespace EsportsForms
     public partial class BracketForm : Form
     {
         private readonly DataService _dataService = new DataService();
-        private readonly TournamentService _tournamentService;
+        private readonly TourServiceW _TourServiceW;
 
         // Внутренний класс для удобного управления карточкой матча
         private class MatchCard
@@ -30,7 +30,7 @@ namespace EsportsForms
         public BracketForm()
         {
             InitializeComponent();
-            _tournamentService = new TournamentService(_dataService);
+            _TourServiceW = new TourServiceW(_dataService);
             BuildBracketUI();
         }
 
@@ -241,7 +241,7 @@ namespace EsportsForms
             var teamA = _dataService.GetTeam(nameA);
             var teamB = _dataService.GetTeam(nameB);
 
-            var matchResult = _tournamentService.PredictMatch(teamA, teamB);
+            var matchResult = _TourServiceW.PredictMatch(teamA, teamB);
 
             card.LblProbA.Text = $"{matchResult.ProbabilityA:F0}%";
             card.LblProbB.Text = $"{matchResult.ProbabilityB:F0}%";
@@ -303,7 +303,7 @@ namespace EsportsForms
 
             var teamA = _dataService.GetTeam(nameA);
             var teamB = _dataService.GetTeam(nameB);
-            var matchResult = _tournamentService.PredictMatch(teamA, teamB);
+            var matchResult = _TourServiceW.PredictMatch(teamA, teamB);
 
             if (matchResult.Winner != null)
             {

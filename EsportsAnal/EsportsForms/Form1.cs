@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using EsportsCore.Services;
 
@@ -16,15 +17,14 @@ namespace EsportsForms
         public Form1()
         {
             InitializeComponent();
-            ConfigureHttpClient(); // Настраиваем HttpClient для обхода блокировки HLTV
+            ConfigureHttpClient();
             InitializeServices();
-            LoadInitialData();
             StyleControls();
+            LoadInitialData();
         }
 
         private void ConfigureHttpClient()
         {
-            // HLTV блокирует запросы без User-Agent — прикидываемся браузером
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("User-Agent",
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
@@ -40,10 +40,8 @@ namespace EsportsForms
 
         private void StyleControls()
         {
-            // Настройка формы
             this.BackColor = Color.FromArgb(240, 242, 245);
 
-            // PictureBox (картинки команд)
             pictureBoxA.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBoxB.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBoxA.BackColor = Color.White;
@@ -51,23 +49,23 @@ namespace EsportsForms
             pictureBoxA.BorderStyle = BorderStyle.FixedSingle;
             pictureBoxB.BorderStyle = BorderStyle.FixedSingle;
 
-            // Статистика слева — МОНОШИРИННЫЙ шрифт для ровных колонок
+            // Настройка левой статистики
             lblStatsA.TextAlign = ContentAlignment.TopLeft;
-            lblStatsA.Font = new Font("Courier New", 10, FontStyle.Regular); // Моноширинный!
+            lblStatsA.Font = new Font("Consolas", 10, FontStyle.Bold);
             lblStatsA.AutoSize = false;
             lblStatsA.Size = new Size(pictureBoxA.Width + 20, 120);
             lblStatsA.Location = new Point(pictureBoxA.Left, pictureBoxA.Bottom + 10);
             lblStatsA.BackColor = Color.Transparent;
 
-            // Статистика справа — тоже моноширинный, выравнивание по правому краю
+            // Настройка правой статистики
             lblStatsB.TextAlign = ContentAlignment.TopRight;
-            lblStatsB.Font = new Font("Courier New", 10, FontStyle.Regular);
+            lblStatsB.Font = new Font("Consolas", 10, FontStyle.Bold);
             lblStatsB.AutoSize = false;
             lblStatsB.Size = new Size(pictureBoxB.Width + 20, 120);
-            lblStatsB.Location = new Point(pictureBoxB.Left - 20, pictureBoxB.Bottom + 10);
+            lblStatsB.Location = new Point(pictureBoxB.Right - lblStatsB.Width, pictureBoxB.Bottom + 10);
             lblStatsB.BackColor = Color.Transparent;
 
-            // Результат в центре
+            // Настройка центрального результата
             lblResult.TextAlign = ContentAlignment.MiddleCenter;
             lblResult.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             lblResult.AutoSize = false;
@@ -81,6 +79,14 @@ namespace EsportsForms
 
         private void LoadInitialData()
         {
+            // Отключаем события на время первоначального заполнения
+            comboBoxTeamA.SelectedIndexChanged -= ComboBoxTeamA_SelectedIndexChanged;
+            comboBoxTeamB.SelectedIndexChanged -= ComboBoxTeamB_SelectedIndexChanged;
+
+            comboBoxTeamA.Items.Clear();
+            comboBoxTeamB.Items.Clear();
+            comboBoxMap.Items.Clear();
+
             var teams = _dataService.GetAllTeams();
             foreach (var team in teams)
             {
@@ -98,28 +104,39 @@ namespace EsportsForms
             if (comboBoxTeamB.Items.Count > 1) comboBoxTeamB.SelectedIndex = 1;
             if (comboBoxMap.Items.Count > 0) comboBoxMap.SelectedIndex = 0;
 
-            // Автообновление логотипов при смене команды
-            comboBoxTeamA.SelectedIndexChanged += (s, e) => LoadTeamLogo(comboBoxTeamA, pictureBoxA);
-            comboBoxTeamB.SelectedIndexChanged += (s, e) => LoadTeamLogo(comboBoxTeamB, pictureBoxB);
+            // Подключаем события обратно
+            comboBoxTeamA.SelectedIndexChanged += ComboBoxTeamA_SelectedIndexChanged;
+            comboBoxTeamB.SelectedIndexChanged += ComboBoxTeamB_SelectedIndexChanged;
 
-            LoadTeamLogo(comboBoxTeamA, pictureBoxA);
-            LoadTeamLogo(comboBoxTeamB, pictureBoxB);
+            // Первоначальная загрузка логотипов
+            UpdateTeamLogo(comboBoxTeamA, pictureBoxA);
+            UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
         }
 
-        private void LoadTeamLogo(ComboBox combo, PictureBox pic)
+        private void ComboBoxTeamA_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateTeamLogo(comboBoxTeamA, pictureBoxA);
+        }
+
+        private void ComboBoxTeamB_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
+        }
+
+        private void UpdateTeamLogo(ComboBox combo, PictureBox pic)
         {
             if (combo.SelectedItem == null) return;
 
             var team = _dataService.GetTeam(combo.SelectedItem.ToString());
             if (team != null)
             {
-                LoadLogoAsync(pic, team.LogoUrl);
+                _ = LoadLogoAsync(pic, team.LogoUrl);
             }
         }
 
-        private async void LoadLogoAsync(PictureBox pictureBox, string url)
+        private async Task LoadLogoAsync(PictureBox pictureBox, string urlOrPath)
         {
-            if (string.IsNullOrEmpty(url))
+            if (string.IsNullOrEmpty(urlOrPath))
             {
                 pictureBox.Image = CreatePlaceholder("?");
                 return;
@@ -127,29 +144,52 @@ namespace EsportsForms
 
             try
             {
-                var bytes = await _httpClient.GetByteArrayAsync(url);
-                using (var ms = new MemoryStream(bytes))
+                // 1. Проверяем, является ли путь ссылкой из сети
+                if (urlOrPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    urlOrPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
-                    pictureBox.Image = Image.FromStream(ms);
+                    var bytes = await _httpClient.GetByteArrayAsync(urlOrPath);
+                    using (var ms = new MemoryStream(bytes))
+                    {
+                        pictureBox.Image = Image.FromStream(ms);
+                    }
+                    return;
+                }
+
+                // 2. Локальный файл на диске
+                string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, urlOrPath);
+
+                if (File.Exists(fullPath))
+                {
+                    using (var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    {
+                        pictureBox.Image = Image.FromStream(stream);
+                    }
+                }
+                else
+                {
+                    pictureBox.Image = CreatePlaceholder("?");
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                // Если не загрузилось — красивая заглушка
                 pictureBox.Image = CreatePlaceholder("!");
-                Console.WriteLine($"❌ Ошибка загрузки {url}: {ex.Message}");
             }
         }
 
-        // Создаём красивую заглушку вместо пустого места
         private Image CreatePlaceholder(string text)
         {
-            var bmp = new Bitmap(pictureBoxA.Width, pictureBoxA.Height);
+            var bmp = new Bitmap(Math.Max(1, pictureBoxA.Width), Math.Max(1, pictureBoxA.Height));
             using (var g = Graphics.FromImage(bmp))
             {
                 g.Clear(Color.FromArgb(230, 230, 230));
-                g.DrawString(text, new Font("Arial", 32, FontStyle.Bold),
-                    Brushes.Gray, bmp.Width / 2 - 15, bmp.Height / 2 - 20);
+                using (var font = new Font("Arial", 28, FontStyle.Bold))
+                {
+                    var textSize = g.MeasureString(text, font);
+                    g.DrawString(text, font, Brushes.Gray,
+                        (bmp.Width - textSize.Width) / 2,
+                        (bmp.Height - textSize.Height) / 2);
+                }
             }
             return bmp;
         }
@@ -166,6 +206,12 @@ namespace EsportsForms
             string teamB = comboBoxTeamB.SelectedItem.ToString();
             string map = comboBoxMap.SelectedItem.ToString();
 
+            if (teamA == teamB)
+            {
+                MessageBox.Show("Выберите две разные команды для сравнения!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             var result = _comparisonService.Compare(teamA, teamB, map);
 
             if (!result.Success)
@@ -177,19 +223,19 @@ namespace EsportsForms
                 return;
             }
 
-            // === ЦВЕТНАЯ ВИЗУАЛИЗАЦИЯ РЕЗУЛЬТАТА ===
+            // Визуализация победителя
             string winner = result.WinnerName;
-            Color winnerColor = winner == teamA ? Color.FromArgb(34, 139, 34) : // Зелёный для Team A
-                                winner == teamB ? Color.FromArgb(220, 20, 60) :  // Красный для Team B
-                                Color.Gray; // Серый для ничьи
+            Color winnerColor = winner == teamA ? Color.FromArgb(34, 139, 34) :
+                                winner == teamB ? Color.FromArgb(220, 20, 60) :
+                                Color.DarkSlateGray;
 
             lblResult.ForeColor = winnerColor;
             lblResult.Text = $"🏆 {result.WinnerName}\n\n" +
                              $"{result.Message}\n\n" +
                              $"Разница: {result.WinRateDiff:F1}%";
 
-            // === СТАТИСТИКА СЛЕВА (моноширинный шрифт = ровные колонки) ===
-            lblStatsA.ForeColor = Color.FromArgb(50, 50, 50);
+            // Статистика
+            lblStatsA.ForeColor = Color.FromArgb(40, 40, 40);
             lblStatsA.Text = FormatStatsLeft(
                 result.StatA.WinRate,
                 result.StatA.MatchesPlayed,
@@ -197,8 +243,7 @@ namespace EsportsForms
                 result.StatA.RoundsLost
             );
 
-            // === СТАТИСТИКА СПРАВА (зеркально) ===
-            lblStatsB.ForeColor = Color.FromArgb(50, 50, 50);
+            lblStatsB.ForeColor = Color.FromArgb(40, 40, 40);
             lblStatsB.Text = FormatStatsRight(
                 result.StatB.WinRate,
                 result.StatB.MatchesPlayed,
@@ -207,20 +252,18 @@ namespace EsportsForms
             );
         }
 
-        // Форматирование статистики СЛЕВА с ровными отступами
         private string FormatStatsLeft(double winRate, int matches, int roundsWon, int roundsLost)
         {
-            return $"Win Rate: {winRate,6:F1}%\n" +
-                   $"Матчей:   {matches,6}\n" +
+            return $"Win Rate: {winRate,5:F1}%\n" +
+                   $"Матчей:   {matches,5}\n" +
                    $"Раунды:   {roundsWon,3}-{roundsLost,-3}";
         }
 
-        // Форматирование статистики СПРАВА (зеркально)
         private string FormatStatsRight(double winRate, int matches, int roundsWon, int roundsLost)
         {
-            return $"{winRate,6:F1}%  :Win Rate\n" +
-                   $"{matches,6}  :Матчей\n" +
-                   $"{roundsWon,3}-{roundsLost,-3}  :Раунды";
+            return $"{winRate,5:F1}% :Win Rate\n" +
+                   $"{matches,5} :Матчей\n" +
+                   $"{roundsWon,3}-{roundsLost,-3} :Раунды";
         }
     }
 }

@@ -88,7 +88,7 @@
             btnCalculate.Name = "btnCalculate";
             btnCalculate.Size = new Size(168, 22);
             btnCalculate.TabIndex = 5;
-            btnCalculate.Text = "Рассчитать / Сравнить";
+            btnCalculate.Text = "Сравнить";
             btnCalculate.UseVisualStyleBackColor = true;
             btnCalculate.Click += btnCalculate_Click;
             // 
@@ -117,9 +117,8 @@
             lblResult.AutoSize = true;
             lblResult.Location = new Point(325, 167);
             lblResult.Name = "lblResult";
-            lblResult.Size = new Size(39, 15);
+            lblResult.Size = new Size(0, 15);
             lblResult.TabIndex = 8;
-            lblResult.Text = "Result";
             // 
             // Form1
             // 
@@ -140,7 +139,7 @@
             Controls.Add(comboBoxTeamA);
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
             Name = "Form1";
-            Text = "Form1";
+            Text = "Вероятность победы в матче";
             Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)pictureBoxA).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBoxB).EndInit();

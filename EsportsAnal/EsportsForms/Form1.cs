@@ -11,7 +11,7 @@ namespace EsportsForms
     public partial class Form1 : Form
     {
         private DataService _dataService;
-        private ComparisonService _comparisonService;
+        private LogicService _comparisonService;
         private static readonly HttpClient _httpClient = new HttpClient();
 
         public Form1()
@@ -35,7 +35,7 @@ namespace EsportsForms
         private void InitializeServices()
         {
             _dataService = new DataService();
-            _comparisonService = new ComparisonService(_dataService);
+            _comparisonService = new LogicService(_dataService);
         }
 
         private void StyleControls()
@@ -214,7 +214,7 @@ namespace EsportsForms
 
             var result = _comparisonService.Compare(teamA, teamB, map);
 
-            if (!result.Success)
+            if (!result.Flag)
             {
                 lblResult.Text = result.Message;
                 lblResult.ForeColor = Color.OrangeRed;

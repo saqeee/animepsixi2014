@@ -138,7 +138,7 @@
             Controls.Add(comboBoxMap);
             Controls.Add(comboBoxTeamB);
             Controls.Add(comboBoxTeamA);
-            FormBorderStyle = FormBorderStyle.None;
+            FormBorderStyle = FormBorderStyle.FixedToolWindow;
             Name = "Form1";
             Text = "Form1";
             Load += Form1_Load;

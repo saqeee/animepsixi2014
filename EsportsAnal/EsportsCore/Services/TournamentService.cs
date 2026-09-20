@@ -5,22 +5,6 @@ using EsportsCore.Models;
 
 namespace EsportsCore.Services
 {
-    public class BracketMatch
-    {
-        public Team TeamA { get; set; }
-        public Team TeamB { get; set; }
-        public Team Winner { get; set; }
-        public double ProbabilityA { get; set; }
-        public double ProbabilityB { get; set; }
-    }
-
-    public class TournamentBracketResult
-    {
-        public List<BracketMatch> QuarterFinals { get; set; } = new List<BracketMatch>();
-        public List<BracketMatch> SemiFinals { get; set; } = new List<BracketMatch>();
-        public BracketMatch GrandFinal { get; set; }
-    }
-
     public class TournamentService
     {
         private readonly DataService _dataService;
@@ -30,20 +14,33 @@ namespace EsportsCore.Services
             _dataService = dataService;
         }
 
-        public BracketMatch PredictMatch(Team a, Team b)
+        /// <summary>
+        /// Предсказывает исход матча между двумя командами.
+        /// </summary>
+        public MatchResult PredictMatch(Team a, Team b)
         {
-            if (a == null && b == null) return new BracketMatch();
-            if (a == null) return new BracketMatch { TeamB = b, Winner = b, ProbabilityB = 100 };
-            if (b == null) return new BracketMatch { TeamA = a, Winner = a, ProbabilityA = 100 };
+            if (a == null && b == null)
+                return new MatchResult();
+
+            if (a == null)
+                return new MatchResult { TeamB = b, Winner = b, ProbabilityB = 100 };
+
+            if (b == null)
+                return new MatchResult { TeamA = a, Winner = a, ProbabilityA = 100 };
 
             // Средний винрейт по всем картам
-            double avgA = a.MapStats.Values.Count > 0 ? a.MapStats.Values.Average(m => m.WinRate) : 50;
-            double avgB = b.MapStats.Values.Count > 0 ? b.MapStats.Values.Average(m => m.WinRate) : 50;
+            double avgA = a.MapStats.Values.Count > 0
+                ? a.MapStats.Values.Average(m => m.WinRate)
+                : 50;
+
+            double avgB = b.MapStats.Values.Count > 0
+                ? b.MapStats.Values.Average(m => m.WinRate)
+                : 50;
 
             double probA = (avgA / (avgA + avgB)) * 100;
             double probB = 100 - probA;
 
-            return new BracketMatch
+            return new MatchResult
             {
                 TeamA = a,
                 TeamB = b,
@@ -52,6 +49,20 @@ namespace EsportsCore.Services
                 ProbabilityB = probB
             };
         }
+
+        /// <summary>
+        /// Результат предсказания матча (используется в TournamentForm).
+        /// </summary>
+        public class MatchResult
+        {
+            public Team TeamA { get; set; }
+            public Team TeamB { get; set; }
+            public Team Winner { get; set; }
+            public double ProbabilityA { get; set; }
+            public double ProbabilityB { get; set; }
+        }
+
+        // === ДОПОЛНИТЕЛЬНО: метод для расчёта всей сетки (если понадобится) ===
 
         public TournamentBracketResult CalculateBracket(List<Team> teams8)
         {
@@ -75,6 +86,16 @@ namespace EsportsCore.Services
             result.GrandFinal = PredictMatch(sfWinners[0], sfWinners[1]);
 
             return result;
+        }
+
+        /// <summary>
+        /// Результат расчёта всей турнирной сетки.
+        /// </summary>
+        public class TournamentBracketResult
+        {
+            public List<MatchResult> QuarterFinals { get; set; } = new List<MatchResult>();
+            public List<MatchResult> SemiFinals { get; set; } = new List<MatchResult>();
+            public MatchResult GrandFinal { get; set; }
         }
     }
 }

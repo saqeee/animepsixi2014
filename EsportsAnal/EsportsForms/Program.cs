@@ -9,7 +9,7 @@ namespace EsportsForms
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new BracketForm());
+            Application.Run(new TournamentForm());
         }
     }
 }

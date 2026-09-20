@@ -7,17 +7,17 @@ namespace EsportsCore.Services
 {
     public class DataService
     {
-        private List<Team> _teams = new List<Team>();
+        private List<Team> teams = new List<Team>();
 
         public DataService()
         {
-            LoadMockData();
+            LoadData();
         }
 
-        private void LoadMockData()
+        private void LoadData()
         {
             // 1. Spirit
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "Spirit",
                 Logo = @"Services\logo\spirit.png",
@@ -34,7 +34,7 @@ namespace EsportsCore.Services
             });
 
             // 2. MOUZ
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "MOUZ",
                 Logo = @"Services\logo\mouz.png",
@@ -51,7 +51,7 @@ namespace EsportsCore.Services
             });
 
             // 3. FaZe
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "FaZe",
                 Logo = @"Services\logo\faze.png",
@@ -68,7 +68,7 @@ namespace EsportsCore.Services
             });
 
             // 4. Vitality
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "Vitality",
                 Logo = @"Services\logo\vitality.png",
@@ -85,7 +85,7 @@ namespace EsportsCore.Services
             });
 
             // 5. NAVI
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "NAVI",
                 Logo = "",
@@ -102,7 +102,7 @@ namespace EsportsCore.Services
             });
 
             // 6. G2
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "G2",
                 Logo = "",
@@ -119,7 +119,7 @@ namespace EsportsCore.Services
             });
 
             // 7. FURIA
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "FURIA",
                 Logo = "",
@@ -136,7 +136,7 @@ namespace EsportsCore.Services
             });
 
             // 8. Falcons
-            _teams.Add(new Team
+            teams.Add(new Team
             {
                 Name = "Falcons",
                 Logo = "",
@@ -155,12 +155,12 @@ namespace EsportsCore.Services
 
         public List<Team> GetAllTeams()
         {
-            return _teams;
+            return teams;
         }
 
         public Team GetTeam(string teamName)
         {
-            return _teams.FirstOrDefault(t => t.Name.Equals(teamName, StringComparison.OrdinalIgnoreCase));
+            return teams.FirstOrDefault(t => t.Name.Equals(teamName, StringComparison.OrdinalIgnoreCase));
         }
 
         public List<string> GetMaps()

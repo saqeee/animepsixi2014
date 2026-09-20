@@ -17,9 +17,6 @@ namespace EsportsCore.Services
     }
 
 
-    /// <summary>
-    /// Бизнес-логика: сравнение команд, расчёт преимущества и т.д.
-    /// </summary>
     public class LogicService
     {
         private readonly DataService dataService;
@@ -29,9 +26,6 @@ namespace EsportsCore.Services
             this.dataService = dataService;
         }
 
-        /// <summary>
-        /// Сравнивает две команды на карте. Возвращает результат с деталями.
-        /// </summary>
         public CompareRes Compare(string teamAName, string teamBName, string mapName)
         {
             var teamA = dataService.GetTeam(teamAName);

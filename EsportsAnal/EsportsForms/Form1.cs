@@ -21,6 +21,7 @@ namespace EsportsForms
             InitializeServices();
             StyleControls();
             LoadInitialData();
+            this.BackColor = Color.FromArgb(24, 24, 37);
         }
 
         private void ConfigureHttpClient()

@@ -10,7 +10,7 @@ namespace EsportsCore.Models
 
         public Dictionary<string, MapStat> MapStats { get; set; } = new Dictionary<string, MapStat>();
 
-        // Удобный метод получения статы по карте
+        //метод получения статы по карте
         public MapStat GetMapStat(string mapName)
         {
             MapStats.TryGetValue(mapName.ToLower(), out var stat);

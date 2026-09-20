@@ -1,16 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EsportsCore.Models;
 
 namespace EsportsCore.Services
 {
-    /// <summary>
-    /// Здесь хранятся данные (пока заглушка, потом подключишь HLTV).
-    /// Методы:
-    ///  - GetAllTeams() — все команды
-    ///  - GetTeam(name) — одна команда по имени
-    ///  - GetMaps() — список доступных карт
-    /// </summary>
     public class DataService
     {
         private List<Team> _teams = new List<Team>();
@@ -20,9 +14,9 @@ namespace EsportsCore.Services
             LoadMockData();
         }
 
-        // Загружаем тестовые данные (как будто с HLTV)
         private void LoadMockData()
         {
+            // 1. Spirit
             _teams.Add(new Team
             {
                 Name = "Spirit",
@@ -39,6 +33,7 @@ namespace EsportsCore.Services
                 }
             });
 
+            // 2. MOUZ
             _teams.Add(new Team
             {
                 Name = "MOUZ",
@@ -55,6 +50,7 @@ namespace EsportsCore.Services
                 }
             });
 
+            // 3. FaZe
             _teams.Add(new Team
             {
                 Name = "FaZe",
@@ -71,10 +67,11 @@ namespace EsportsCore.Services
                 }
             });
 
+            // 4. Vitality
             _teams.Add(new Team
             {
                 Name = "Vitality",
-                LogoUrl = "https://img-cdn.hltv.org/teamlogo/9565.png",
+                LogoUrl = @"Services\logo\vitality.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 72.0, MatchesPlayed = 11, RoundsWon = 148, RoundsLost = 95 },
@@ -87,10 +84,11 @@ namespace EsportsCore.Services
                 }
             });
 
+            // 5. NAVI
             _teams.Add(new Team
             {
                 Name = "NAVI",
-                LogoUrl = "https://img-cdn.hltv.org/teamlogo/4608.png",
+                LogoUrl = "",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 68.0, MatchesPlayed = 9, RoundsWon = 130, RoundsLost = 95 },
@@ -102,6 +100,57 @@ namespace EsportsCore.Services
                     ["vertigo"] = new MapStat { MapName = "Vertigo", WinRate = 52.0, MatchesPlayed = 3, RoundsWon = 45, RoundsLost = 44 }
                 }
             });
+
+            // 6. G2
+            _teams.Add(new Team
+            {
+                Name = "G2",
+                LogoUrl = "",
+                MapStats = new Dictionary<string, MapStat>
+                {
+                    ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 75.0, MatchesPlayed = 10, RoundsWon = 140, RoundsLost = 100 },
+                    ["inferno"] = new MapStat { MapName = "Inferno", WinRate = 60.0, MatchesPlayed = 8, RoundsWon = 110, RoundsLost = 95 },
+                    ["nuke"] = new MapStat { MapName = "Nuke", WinRate = 70.0, MatchesPlayed = 9, RoundsWon = 125, RoundsLost = 80 },
+                    ["anubis"] = new MapStat { MapName = "Anubis", WinRate = 68.0, MatchesPlayed = 7, RoundsWon = 100, RoundsLost = 85 },
+                    ["ancient"] = new MapStat { MapName = "Ancient", WinRate = 62.0, MatchesPlayed = 6, RoundsWon = 88, RoundsLost = 78 },
+                    ["dust2"] = new MapStat { MapName = "Dust2", WinRate = 72.0, MatchesPlayed = 5, RoundsWon = 80, RoundsLost = 60 },
+                    ["vertigo"] = new MapStat { MapName = "Vertigo", WinRate = 45.0, MatchesPlayed = 4, RoundsWon = 50, RoundsLost = 65 }
+                }
+            });
+
+            // 7. FURIA
+            _teams.Add(new Team
+            {
+                Name = "FURIA",
+                LogoUrl = "",
+                MapStats = new Dictionary<string, MapStat>
+                {
+                    ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 60.0, MatchesPlayed = 8, RoundsWon = 110, RoundsLost = 105 },
+                    ["inferno"] = new MapStat { MapName = "Inferno", WinRate = 70.0, MatchesPlayed = 7, RoundsWon = 102, RoundsLost = 80 },
+                    ["nuke"] = new MapStat { MapName = "Nuke", WinRate = 50.0, MatchesPlayed = 6, RoundsWon = 75, RoundsLost = 75 },
+                    ["anubis"] = new MapStat { MapName = "Anubis", WinRate = 64.0, MatchesPlayed = 5, RoundsWon = 72, RoundsLost = 60 },
+                    ["ancient"] = new MapStat { MapName = "Ancient", WinRate = 58.0, MatchesPlayed = 6, RoundsWon = 80, RoundsLost = 82 },
+                    ["dust2"] = new MapStat { MapName = "Dust2", WinRate = 52.0, MatchesPlayed = 4, RoundsWon = 56, RoundsLost = 58 },
+                    ["vertigo"] = new MapStat { MapName = "Vertigo", WinRate = 66.0, MatchesPlayed = 5, RoundsWon = 75, RoundsLost = 60 }
+                }
+            });
+
+            // 8. Falcons
+            _teams.Add(new Team
+            {
+                Name = "Falcons",
+                LogoUrl = "",
+                MapStats = new Dictionary<string, MapStat>
+                {
+                    ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 80.0, MatchesPlayed = 12, RoundsWon = 170, RoundsLost = 110 },
+                    ["inferno"] = new MapStat { MapName = "Inferno", WinRate = 65.0, MatchesPlayed = 10, RoundsWon = 140, RoundsLost = 120 },
+                    ["nuke"] = new MapStat { MapName = "Nuke", WinRate = 85.0, MatchesPlayed = 11, RoundsWon = 165, RoundsLost = 90 },
+                    ["anubis"] = new MapStat { MapName = "Anubis", WinRate = 70.0, MatchesPlayed = 8, RoundsWon = 115, RoundsLost = 88 },
+                    ["ancient"] = new MapStat { MapName = "Ancient", WinRate = 75.0, MatchesPlayed = 7, RoundsWon = 105, RoundsLost = 72 },
+                    ["dust2"] = new MapStat { MapName = "Dust2", WinRate = 60.0, MatchesPlayed = 6, RoundsWon = 88, RoundsLost = 78 },
+                    ["vertigo"] = new MapStat { MapName = "Vertigo", WinRate = 50.0, MatchesPlayed = 4, RoundsWon = 55, RoundsLost = 55 }
+                }
+            });
         }
 
         public List<Team> GetAllTeams()
@@ -111,7 +160,7 @@ namespace EsportsCore.Services
 
         public Team GetTeam(string teamName)
         {
-            return _teams.FirstOrDefault(t => t.Name.Equals(teamName, System.StringComparison.OrdinalIgnoreCase));
+            return _teams.FirstOrDefault(t => t.Name.Equals(teamName, StringComparison.OrdinalIgnoreCase));
         }
 
         public List<string> GetMaps()

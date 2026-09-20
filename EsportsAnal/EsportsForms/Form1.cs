@@ -234,8 +234,8 @@ namespace EsportsForms
                              $"{result.Message}\n\n" +
                              $"Разница: {result.WinRateDiff:F1}%";
 
-            // Статистика
-            lblStatsA.ForeColor = Color.FromArgb(40, 40, 40);
+            // === СТАТИСТИКА СЛЕВА (моноширинный шрифт = ровные колонки) ===
+            lblStatsA.ForeColor = Color.FromArgb(255, 255, 255);
             lblStatsA.Text = FormatStatsLeft(
                 result.StatA.WinRate,
                 result.StatA.MatchesPlayed,
@@ -243,7 +243,8 @@ namespace EsportsForms
                 result.StatA.RoundsLost
             );
 
-            lblStatsB.ForeColor = Color.FromArgb(40, 40, 40);
+            // === СТАТИСТИКА СПРАВА (зеркально) ===
+            lblStatsB.ForeColor = Color.FromArgb(255,255,255);
             lblStatsB.Text = FormatStatsRight(
                 result.StatB.WinRate,
                 result.StatB.MatchesPlayed,
@@ -264,6 +265,11 @@ namespace EsportsForms
             return $"{winRate,5:F1}% :Win Rate\n" +
                    $"{matches,5} :Матчей\n" +
                    $"{roundsWon,3}-{roundsLost,-3} :Раунды";
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

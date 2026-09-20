@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection.Metadata.Ecma335;
 using EsportsCore.Models;
 
 namespace EsportsCore.Services
@@ -93,6 +94,6 @@ namespace EsportsCore.Services
             _dataService = dataService;
         }
 
-        public ComparLadderResult
+        
     }
 }

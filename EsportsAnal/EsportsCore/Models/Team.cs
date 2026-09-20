@@ -22,6 +22,5 @@ namespace EsportsCore.Models
             return stat;
         }
 
-        public Allwinrate GetAllwinrate
     }
 }

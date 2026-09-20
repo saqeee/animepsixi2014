@@ -85,15 +85,4 @@ namespace EsportsCore.Services
         public double WinRateDiff { get; set; }
     }
 
-    public class ComparLadder
-    {
-        private readonly DataService _dataService;
-
-        public ComparLadder(DataService dataService)
-        {
-            _dataService = dataService;
-        }
-
-        
-    }
 }

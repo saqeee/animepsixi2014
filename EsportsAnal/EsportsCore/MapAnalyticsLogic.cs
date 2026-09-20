@@ -12,7 +12,7 @@ namespace EsportsCore
         // 1. Создать запись
         public int AddStat(string teamName, string mapName, double winRate, int mapsPlayed, string status)
         {
-            var stat = new TeamMapStats
+            var stat = new MapStats
             {
                 Id = _nextId++,
                 TeamName = teamName,

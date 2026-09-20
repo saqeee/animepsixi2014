@@ -20,7 +20,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "Spirit",
-                LogoUrl = @"Services\logo\spirit.png",
+                Logo = @"Services\logo\spirit.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 85.0, MatchesPlayed = 10, RoundsWon = 162, RoundsLost = 98 },
@@ -37,7 +37,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "MOUZ",
-                LogoUrl = @"Services\logo\mouz.png",
+                Logo = @"Services\logo\mouz.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 65.0, MatchesPlayed = 8, RoundsWon = 120, RoundsLost = 100 },
@@ -54,7 +54,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "FaZe",
-                LogoUrl = @"Services\logo\faze.png",
+                Logo = @"Services\logo\faze.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 70.0, MatchesPlayed = 12, RoundsWon = 155, RoundsLost = 110 },
@@ -71,7 +71,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "Vitality",
-                LogoUrl = @"Services\logo\vitality.png",
+                Logo = @"Services\logo\vitality.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 72.0, MatchesPlayed = 11, RoundsWon = 148, RoundsLost = 95 },
@@ -88,7 +88,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "NAVI",
-                LogoUrl = "",
+                Logo = "",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 68.0, MatchesPlayed = 9, RoundsWon = 130, RoundsLost = 95 },
@@ -105,7 +105,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "G2",
-                LogoUrl = "",
+                Logo = "",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 75.0, MatchesPlayed = 10, RoundsWon = 140, RoundsLost = 100 },
@@ -122,7 +122,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "FURIA",
-                LogoUrl = "",
+                Logo = "",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 60.0, MatchesPlayed = 8, RoundsWon = 110, RoundsLost = 105 },
@@ -139,7 +139,7 @@ namespace EsportsCore.Services
             _teams.Add(new Team
             {
                 Name = "Falcons",
-                LogoUrl = "",
+                Logo = "",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 80.0, MatchesPlayed = 12, RoundsWon = 170, RoundsLost = 110 },

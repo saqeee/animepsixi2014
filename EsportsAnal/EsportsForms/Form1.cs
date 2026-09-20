@@ -130,7 +130,7 @@ namespace EsportsForms
             var team = _dataService.GetTeam(combo.SelectedItem.ToString());
             if (team != null)
             {
-                _ = LoadLogoAsync(pic, team.LogoUrl);
+                _ = LoadLogoAsync(pic, team.Logo);
             }
         }
 

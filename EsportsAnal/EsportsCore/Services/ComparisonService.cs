@@ -83,4 +83,16 @@ namespace EsportsCore.Services
         public string WinnerName { get; set; }
         public double WinRateDiff { get; set; }
     }
+
+    public class ComparLadder
+    {
+        private readonly DataService _dataService;
+
+        public ComparLadder(DataService dataService)
+        {
+            _dataService = dataService;
+        }
+
+        public ComparLadderResult
+    }
 }

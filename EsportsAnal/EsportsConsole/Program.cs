@@ -1,39 +1,39 @@
 ﻿using System;
-using EsportsCore;
+using EsportsCore.Services;
 
 class Program
 {
     static void Main(string[] args)
     {
-        // Создаем экземпляр нашей логики из библиотеки EsportsCore
-        MapAnalyticsLogic logic = new MapAnalyticsLogic();
+        var dataService = new DataService();
+        var comparisonService = new ComparisonService(dataService);
 
-        Console.WriteLine("=== ESPORTS ANALYTICS ТЕСТ ===");
+        Console.WriteLine("=== ESPORTS ANALYTICS ТЕСТ ===\n");
 
-        // 1. Тестируем CRUD (Добавляем статку команд по картам)
-        logic.AddStat("Spirit", "Mirage", 85.0, 10, "Normal");
-        logic.AddStat("MOUZ", "Mirage", 65.0, 8, "Normal");
-
-        logic.AddStat("Spirit", "Inferno", 50.0, 6, "Normal");
-        logic.AddStat("MOUZ", "Inferno", 90.0, 5, "Normal");
-
-        Console.WriteLine("\n[INFO] Данные успешно добавлены в систему.");
-
-        // 2. Выводим список всех записей (Чтение / Read)
-        Console.WriteLine("\n--- Все текущие записи в базе ---");
-        foreach (var stat in logic.GetAllStats())
+        // Тест 1: Сравнение на Mirage
+        Console.WriteLine("--- Сравнение на Mirage ---");
+        var result1 = comparisonService.Compare("Spirit", "MOUZ", "Mirage");
+        Console.WriteLine(result1.Message);
+        if (result1.Success)
         {
-            Console.WriteLine($"Команда: {stat.TeamName} | Карта: {stat.MapName} | Винрейт: {stat.Wrate}% | Игр: {stat.MapCount}");
+            Console.WriteLine($"  {result1.TeamA.Name}: {result1.StatA.WinRate}% ({result1.StatA.MatchesPlayed} матчей)");
+            Console.WriteLine($"  {result1.TeamB.Name}: {result1.StatB.WinRate}% ({result1.StatB.MatchesPlayed} матчей)");
         }
 
-        // 3. Тестируем Бизнес-функцию (Сравнение команд на карте, как на HLTV)
-        Console.WriteLine("\n--- Проверка Бизнес-логики (Сравнение на Mirage) ---");
-        string comparisonMirage = logic.CompareTeamsOnMap("Mirage", "Spirit", "MOUZ");
-        Console.WriteLine(comparisonMirage);
+        Console.WriteLine("\n--- Сравнение на Inferno ---");
+        var result2 = comparisonService.Compare("Spirit", "MOUZ", "Inferno");
+        Console.WriteLine(result2.Message);
+        if (result2.Success)
+        {
+            Console.WriteLine($"  {result2.TeamA.Name}: {result2.StatA.WinRate}% ({result2.StatA.MatchesPlayed} матчей)");
+            Console.WriteLine($"  {result2.TeamB.Name}: {result2.StatB.WinRate}% ({result2.StatB.MatchesPlayed} матчей)");
+        }
 
-        Console.WriteLine("\n--- Проверка Бизнес-логики (Сравнение на Inferno) ---");
-        string comparisonInferno = logic.CompareTeamsOnMap("Inferno", "Spirit", "MOUZ");
-        Console.WriteLine(comparisonInferno);
+        Console.WriteLine("\n--- Список всех команд ---");
+        foreach (var team in dataService.GetAllTeams())
+        {
+            Console.WriteLine($"  - {team.Name} ({team.MapStats.Count} карт в базе)");
+        }
 
         Console.WriteLine("\nНажмите любую клавишу для выхода...");
         Console.ReadKey();

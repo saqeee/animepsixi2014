@@ -16,7 +16,6 @@ namespace EsportsCore.Services
 
         private void LoadData()
         {
-            // 1. Spirit
             teams.Add(new Team
             {
                 Name = "Spirit",
@@ -33,7 +32,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 2. MOUZ
             teams.Add(new Team
             {
                 Name = "MOUZ",
@@ -50,7 +48,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 3. FaZe
             teams.Add(new Team
             {
                 Name = "FaZe",
@@ -67,7 +64,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 4. Vitality
             teams.Add(new Team
             {
                 Name = "Vitality",
@@ -84,7 +80,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 5. NAVI
             teams.Add(new Team
             {
                 Name = "NAVI",
@@ -101,7 +96,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 6. G2
             teams.Add(new Team
             {
                 Name = "G2",
@@ -118,7 +112,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 7. FURIA
             teams.Add(new Team
             {
                 Name = "FURIA",
@@ -135,7 +128,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // 8. Falcons
             teams.Add(new Team
             {
                 Name = "Falcons",

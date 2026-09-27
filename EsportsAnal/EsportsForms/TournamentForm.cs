@@ -14,12 +14,17 @@ namespace EsportsForms
         // сервис для получения данных команд и статистики
         private readonly DataService _dataService = new DataService();
 
+        // сервис для расчёта прогнозов матчей — та же логика, что и в консоли,
+        // никакого дублирования математики внутри формы больше нет
+        private readonly TourServiceW _tourService;
+
         // флаг для защиты от бесконечной рекурсии (StackOverflow)
         private bool _isUpdating = false;
 
         public TournamentForm()
         {
             InitializeComponent();
+            _tourService = new TourServiceW(_dataService);
         }
 
         // при загрузке формы заполняем команды
@@ -54,7 +59,8 @@ namespace EsportsForms
             RunFullCalculation();
         }
 
-        // обработка пары: расчет шансов по среднему винрейте из DataService
+        // обработка пары: сама математика прогноза считается в TourServiceW,
+        // здесь только валидация выбора и отрисовка результата (лейблы, цвета)
         private Team ProcessPair(ComboBox cbA, ComboBox cbB, Label lblA, Label lblB)
         {
             string nameA = cbA.SelectedItem?.ToString();
@@ -72,29 +78,17 @@ namespace EsportsForms
             Team teamA = _dataService.GetTeam(nameA);
             Team teamB = _dataService.GetTeam(nameB);
 
-            // считаем средний винрейт по всем картам команды
-            double winrateA = (teamA != null && teamA.MapStats.Count > 0) ? teamA.MapStats.Values.Average(m => m.WinRate) : 50.0;
-            double winrateB = (teamB != null && teamB.MapStats.Count > 0) ? teamB.MapStats.Values.Average(m => m.WinRate) : 50.0;
+            TourMatch match = _tourService.PredictMatch(teamA, teamB);
 
-            double chanceA = (winrateA / (winrateA + winrateB)) * 100.0;
-            double chanceB = 100.0 - chanceA;
-
-            lblA.Text = $"{chanceA:F0}%";
-            lblB.Text = $"{chanceB:F0}%";
+            lblA.Text = $"{match.ProbabilityA:F0}%";
+            lblB.Text = $"{match.ProbabilityB:F0}%";
 
             // подсветка: фаворит зелёный, аутсайдер красный
-            if (chanceA >= chanceB)
-            {
-                lblA.BackColor = Color.FromArgb(35, 134, 54);  // зелёный
-                lblB.BackColor = Color.FromArgb(200, 35, 51);  // красный
-                return teamA;
-            }
-            else
-            {
-                lblA.BackColor = Color.FromArgb(200, 35, 51);  // красный
-                lblB.BackColor = Color.FromArgb(35, 134, 54);  // зелёный
-                return teamB;
-            }
+            bool aIsFavorite = match.Winner == teamA;
+            lblA.BackColor = aIsFavorite ? Color.FromArgb(35, 134, 54) : Color.FromArgb(200, 35, 51);
+            lblB.BackColor = aIsFavorite ? Color.FromArgb(200, 35, 51) : Color.FromArgb(35, 134, 54);
+
+            return match.Winner;
         }
 
         // полный расчет всей сетки с авто-пробросом победителей дальше

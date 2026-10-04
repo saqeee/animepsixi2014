@@ -57,6 +57,7 @@
             final_chanceB = new Label();
             lblChampion = new Label();
             btnExtraCalculate = new Button();
+            btnTeams = new Button();
             pnlQf1.SuspendLayout();
             pnlQf2.SuspendLayout();
             pnlQf3.SuspendLayout();
@@ -609,12 +610,30 @@
             btnExtraCalculate.UseVisualStyleBackColor = false;
             btnExtraCalculate.Click += btnExtraCalculate_Click;
             // 
+            // btnTeams
+            // 
+            btnTeams.BackColor = Color.FromArgb(166, 227, 161);
+            btnTeams.Cursor = Cursors.Hand;
+            btnTeams.FlatAppearance.BorderSize = 0;
+            btnTeams.FlatStyle = FlatStyle.Flat;
+            btnTeams.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnTeams.ForeColor = Color.FromArgb(24, 24, 37);
+            btnTeams.Location = new Point(712, 450);
+            btnTeams.Margin = new Padding(4, 3, 4, 3);
+            btnTeams.Name = "btnTeams";
+            btnTeams.Size = new Size(280, 46);
+            btnTeams.TabIndex = 12;
+            btnTeams.Text = "КОМАНДЫ (CRUD)";
+            btnTeams.UseVisualStyleBackColor = false;
+            btnTeams.Click += btnTeams_Click;
+            // 
             // TournamentForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(24, 24, 37);
             ClientSize = new Size(1031, 590);
+            Controls.Add(btnTeams);
             Controls.Add(btnExtraCalculate);
             Controls.Add(lblChampion);
             Controls.Add(pnlFinal);
@@ -694,5 +713,6 @@
 
         private System.Windows.Forms.Label lblChampion;
         private System.Windows.Forms.Button btnExtraCalculate;
+        private System.Windows.Forms.Button btnTeams;
     }
 }

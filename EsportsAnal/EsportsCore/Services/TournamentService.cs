@@ -1,46 +1,64 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using EsportsCore.Models;
 
 namespace EsportsCore.Services
 {
+    /// <summary>
+    /// Один прогнозируемый матч турнира
+    /// </summary>
     public class TourMatch
     {
-        public Team TeamA { get; set; }
-        public Team TeamB { get; set; }
-        public Team Winner { get; set; }
+        public Team? TeamA { get; set; }
+
+        public Team? TeamB { get; set; }
+
+        public Team? Winner { get; set; }
+
         public double ProbabilityA { get; set; }
+
         public double ProbabilityB { get; set; }
     }
 
+    /// <summary>
+    /// Прогноз всей турнирной сетки на 8 команд
+    /// </summary>
     public class TourBracketRes
     {
+        /// <summary>Четвертьфиналы</summary>
         public List<TourMatch> QuarterFinals { get; set; } = new List<TourMatch>();
+
+        /// <summary>Полуфиналы</summary>
         public List<TourMatch> SemiFinals { get; set; } = new List<TourMatch>();
-        public TourMatch GrandFinal { get; set; }
+
+        /// <summary>Финал</summary>
+        public TourMatch GrandFinal { get; set; } = new TourMatch();
     }
 
-    public class TourServiceW
+    /// <summary>
+    /// Считает прогнозы матчей и турнирной сетки
+    /// </summary>
+    public class TournamentService
     {
-        private readonly DataService dataService;
+        /// <summary>
+        /// Насколько резко разница винрейтов превращается в разницу шансов
+        /// </summary>
+        private const double WinRateScale = 10.0;
 
-        public TourServiceW(DataService dataService)
-        {
-            this.dataService = dataService;
-        }
-
-        public TourMatch PredictMatch(Team a, Team b)
+        /// <summary>
+        /// Прогнозирует матч двух команд по их среднему винрейту
+        /// </summary>
+        public TourMatch PredictMatch(Team? a, Team? b)
         {
             if (a == null && b == null) return new TourMatch();
             if (a == null) return new TourMatch { TeamB = b, Winner = b, ProbabilityB = 100 };
             if (b == null) return new TourMatch { TeamA = a, Winner = a, ProbabilityA = 100 };
 
-            double avgA = a.MapStats.Values.Average(m => m.WinRate);
-            double avgB = b.MapStats.Values.Average(m => m.WinRate);
+            double diff = a.GetAverageWinRate() - b.GetAverageWinRate();
 
-            double probA = (avgA / (avgA + avgB)) * 100;
-            double probB = 100 - probA;
+            // одинаковый винрейт дает 50/50, большая разница почти 100/0
+            double probA = 100.0 / (1.0 + Math.Exp(-diff / WinRateScale));
+            double probB = 100.0 - probA;
 
             return new TourMatch
             {
@@ -52,38 +70,36 @@ namespace EsportsCore.Services
             };
         }
 
+        /// <summary>
+        /// Строит прогноз всей сетки
+        /// </summary>
         public TourBracketRes CalculateBracket(List<Team> teams8)
         {
             var result = new TourBracketRes();
 
-            Team t0 = teams8.Count > 0 ? teams8[0] : null;
-            Team t1 = teams8.Count > 1 ? teams8[1] : null;
-            Team t2 = teams8.Count > 2 ? teams8[2] : null;
-            Team t3 = teams8.Count > 3 ? teams8[3] : null;
-            Team t4 = teams8.Count > 4 ? teams8[4] : null;
-            Team t5 = teams8.Count > 5 ? teams8[5] : null;
-            Team t6 = teams8.Count > 6 ? teams8[6] : null;
-            Team t7 = teams8.Count > 7 ? teams8[7] : null;
+            for (int i = 0; i < 4; i++)
+            {
+                result.QuarterFinals.Add(PredictMatch(TeamAt(teams8, i * 2), TeamAt(teams8, i * 2 + 1)));
+            }
 
-            result.QuarterFinals.Add(PredictMatch(t0, t1));
-            result.QuarterFinals.Add(PredictMatch(t2, t3));
-            result.QuarterFinals.Add(PredictMatch(t4, t5));
-            result.QuarterFinals.Add(PredictMatch(t6, t7));
+            for (int i = 0; i < 2; i++)
+            {
+                result.SemiFinals.Add(PredictMatch(
+                    result.QuarterFinals[i * 2].Winner,
+                    result.QuarterFinals[i * 2 + 1].Winner));
+            }
 
-            Team qf1W = result.QuarterFinals[0].Winner;
-            Team qf2W = result.QuarterFinals[1].Winner;
-            Team qf3W = result.QuarterFinals[2].Winner;
-            Team qf4W = result.QuarterFinals[3].Winner;
-
-            result.SemiFinals.Add(PredictMatch(qf1W, qf2W));
-            result.SemiFinals.Add(PredictMatch(qf3W, qf4W));
-
-            Team sf1W = result.SemiFinals[0].Winner;
-            Team sf2W = result.SemiFinals[1].Winner;
-
-            result.GrandFinal = PredictMatch(sf1W, sf2W);
+            result.GrandFinal = PredictMatch(result.SemiFinals[0].Winner, result.SemiFinals[1].Winner);
 
             return result;
+        }
+
+        /// <summary>
+        /// Безопасно берет команду из списка по номеру
+        /// </summary>
+        private static Team? TeamAt(List<Team> teams, int index)
+        {
+            return index < teams.Count ? teams[index] : null;
         }
     }
 }

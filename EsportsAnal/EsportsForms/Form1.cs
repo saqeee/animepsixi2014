@@ -1,47 +1,33 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
-using System.Net.Http;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using EsportsCore.Services;
 
 namespace EsportsForms
-{ //adadadad
+{
     public partial class Form1 : Form
     {
-        private DataService _dataService;
-        private LogicService _comparisonService;
-        private static readonly HttpClient _httpClient = new HttpClient();
+        private readonly DataService _dataService;
 
-        public Form1()
+        private readonly LogicService _comparisonService;
+
+        public Form1() : this(new DataService())
         {
+        }
+
+        public Form1(DataService dataService)
+        {
+            _dataService = dataService;
+            _comparisonService = new LogicService(dataService);
             InitializeComponent();
-            ConfigureHttpClient();
-            InitializeServices();
             StyleControls();
             LoadInitialData();
-            this.BackColor = Color.FromArgb(24, 24, 37);
-        }
-
-        private void ConfigureHttpClient()
-        {
-            _httpClient.DefaultRequestHeaders.Clear();
-            _httpClient.DefaultRequestHeaders.Add("User-Agent",
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
-            _httpClient.DefaultRequestHeaders.Add("Accept", "image/webp,image/apng,image/*,*/*;q=0.8");
-            _httpClient.DefaultRequestHeaders.Add("Referer", "https://www.hltv.org/");
-        }
-
-        private void InitializeServices()
-        {
-            _dataService = new DataService();
-            _comparisonService = new LogicService(_dataService);
         }
 
         private void StyleControls()
         {
-            this.BackColor = Color.FromArgb(240, 242, 245);
+            this.BackColor = Color.FromArgb(24, 24, 37);
 
             pictureBoxA.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBoxB.SizeMode = PictureBoxSizeMode.Zoom;
@@ -75,8 +61,12 @@ namespace EsportsForms
             lblResult.BackColor = Color.Transparent;
         }
 
+        /// <summary>
+        /// Заполняет списки команд и карт и показывает логотипы выбранных команд.
+        /// </summary>
         private void LoadInitialData()
         {
+            // пока заполняем списки, обработчики выбора отключены, чтобы они не срабатывали зря
             comboBoxTeamA.SelectedIndexChanged -= ComboBoxTeamA_SelectedIndexChanged;
             comboBoxTeamB.SelectedIndexChanged -= ComboBoxTeamB_SelectedIndexChanged;
 
@@ -84,15 +74,13 @@ namespace EsportsForms
             comboBoxTeamB.Items.Clear();
             comboBoxMap.Items.Clear();
 
-            var teams = _dataService.GetAllTeams();
-            foreach (var team in teams)
+            foreach (var team in _dataService.GetAllTeams())
             {
                 comboBoxTeamA.Items.Add(team.Name);
                 comboBoxTeamB.Items.Add(team.Name);
             }
 
-            var maps = _dataService.GetMaps();
-            foreach (var map in maps)
+            foreach (var map in _dataService.GetMaps())
             {
                 comboBoxMap.Items.Add(map);
             }
@@ -108,68 +96,71 @@ namespace EsportsForms
             UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
         }
 
-        private void ComboBoxTeamA_SelectedIndexChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Обновляет логотип первой команды при смене выбора
+        /// </summary>
+        private void ComboBoxTeamA_SelectedIndexChanged(object? sender, EventArgs e)
         {
             UpdateTeamLogo(comboBoxTeamA, pictureBoxA);
         }
 
-        private void ComboBoxTeamB_SelectedIndexChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Обновляет логотип второй команды при смене выбора
+        /// </summary>
+        private void ComboBoxTeamB_SelectedIndexChanged(object? sender, EventArgs e)
         {
             UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
         }
 
+        /// <summary>
+        /// Показывает логотип команды, выбранной в списке
+        /// </summary>
         private void UpdateTeamLogo(ComboBox combo, PictureBox pic)
         {
-            if (combo.SelectedItem == null) return;
+            string? teamName = combo.SelectedItem?.ToString();
+            if (teamName == null) return;
 
-            var team = _dataService.GetTeam(combo.SelectedItem.ToString());
-            if (team != null)
-            {
-                _ = LoadLogoAsync(pic, team.Logo);
-            }
+            var team = _dataService.GetTeam(teamName);
+            if (team == null) return;
+
+            Image? oldImage = pic.Image;
+            pic.Image = LoadLogo(team.Logo);
+            oldImage?.Dispose();
         }
 
-        private async Task LoadLogoAsync(PictureBox pictureBox, string urlOrPath)
+        /// <summary>
+        /// Загружает логотип из файла. Если файла нет или он не читается, возвращает заглушку
+        /// </summary>
+        private Image LoadLogo(string logoPath)
         {
-            if (string.IsNullOrEmpty(urlOrPath))
+            if (string.IsNullOrWhiteSpace(logoPath))
             {
-                pictureBox.Image = CreatePlaceholder("?");
-                return;
+                return CreatePlaceholder("?");
             }
 
             try
             {
-                if (urlOrPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                    urlOrPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, logoPath);
+
+                if (!File.Exists(fullPath))
                 {
-                    var bytes = await _httpClient.GetByteArrayAsync(urlOrPath);
-                    using (var ms = new MemoryStream(bytes))
-                    {
-                        pictureBox.Image = Image.FromStream(ms);
-                    }
-                    return;
+                    return CreatePlaceholder("?");
                 }
 
-                string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, urlOrPath);
-
-                if (File.Exists(fullPath))
+                using (var original = Image.FromFile(fullPath))
                 {
-                    using (var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-                    {
-                        pictureBox.Image = Image.FromStream(stream);
-                    }
-                }
-                else
-                {
-                    pictureBox.Image = CreatePlaceholder("?");
+                    return new Bitmap(original);
                 }
             }
-            catch
+            catch (Exception)
             {
-                pictureBox.Image = CreatePlaceholder("!");
+                return CreatePlaceholder("!");
             }
         }
 
+        /// <summary>
+        /// Рисует серую заглушку с символом, когда логотип недоступен
+        /// </summary>
         private Image CreatePlaceholder(string text)
         {
             var bmp = new Bitmap(Math.Max(1, pictureBoxA.Width), Math.Max(1, pictureBoxA.Height));
@@ -187,17 +178,20 @@ namespace EsportsForms
             return bmp;
         }
 
-        private void btnCalculate_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Сравнивает выбранные команды на выбранной карте и выводит результат
+        /// </summary>
+        private void btnCalculate_Click(object? sender, EventArgs e)
         {
-            if (comboBoxTeamA.SelectedItem == null || comboBoxTeamB.SelectedItem == null || comboBoxMap.SelectedItem == null)
+            string? teamA = comboBoxTeamA.SelectedItem?.ToString();
+            string? teamB = comboBoxTeamB.SelectedItem?.ToString();
+            string? map = comboBoxMap.SelectedItem?.ToString();
+
+            if (teamA == null || teamB == null || map == null)
             {
                 MessageBox.Show("Выберите обе команды и карту!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            string teamA = comboBoxTeamA.SelectedItem.ToString();
-            string teamB = comboBoxTeamB.SelectedItem.ToString();
-            string map = comboBoxMap.SelectedItem.ToString();
 
             if (teamA == teamB)
             {
@@ -207,7 +201,7 @@ namespace EsportsForms
 
             var result = _comparisonService.Compare(teamA, teamB, map);
 
-            if (!result.Flag)
+            if (!result.Success)
             {
                 lblResult.Text = result.Message;
                 lblResult.ForeColor = Color.OrangeRed;
@@ -234,7 +228,7 @@ namespace EsportsForms
                 result.StatA.RoundsLost
             );
 
-            lblStatsB.ForeColor = Color.FromArgb(255,255,255);
+            lblStatsB.ForeColor = Color.FromArgb(255, 255, 255);
             lblStatsB.Text = FormatStatsRight(
                 result.StatB.WinRate,
                 result.StatB.MatchesPlayed,
@@ -243,6 +237,9 @@ namespace EsportsForms
             );
         }
 
+        /// <summary>
+        /// Форматирует статистику для левой колонки
+        /// </summary>
         private string FormatStatsLeft(double winRate, int matches, int roundsWon, int roundsLost)
         {
             return $"Win Rate: {winRate,5:F1}%\n" +
@@ -250,16 +247,14 @@ namespace EsportsForms
                    $"Раунды:   {roundsWon,3}-{roundsLost,-3}";
         }
 
+        /// <summary>
+        /// Форматирует статистику для правой колонки
+        /// </summary>
         private string FormatStatsRight(double winRate, int matches, int roundsWon, int roundsLost)
         {
             return $"{winRate,5:F1}% :Win Rate\n" +
                    $"{matches,5} :Матчей\n" +
                    $"{roundsWon,3}-{roundsLost,-3} :Раунды";
-        }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

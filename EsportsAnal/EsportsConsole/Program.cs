@@ -1,122 +1,327 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
+using EsportsCore.Models;
 using EsportsCore.Services;
 
 class Program
 {
-    static void Main(string[] args)
+    // Инициализируем сервисы один раз в виде статических полей
+    private static readonly DataService DataService = new();
+    private static readonly LogicService LogicService = new(DataService);
+    private static readonly TournamentService TourService = new();
+
+    static void Main()
     {
-        var dataService = new DataService();
-        var logicService = new LogicService(dataService);
-        var tourService = new TourServiceW(dataService);
+        Console.OutputEncoding = Encoding.UTF8;
 
-        bool running = true;
-
-        while (running)
+        while (true)
         {
             ShowMenu();
-            string choice = Console.ReadLine();
+            var choice = ReadLine();
 
+            Console.WriteLine();
             switch (choice)
             {
-                case "1":
-                    ShowTournamentBracket(dataService, tourService);
-                    break;
-                case "2":
-                    CompareTwoTeams(dataService, logicService);
-                    break;
-                case "0":
-                    running = false;
-                    break;
-                default:
-                    Console.WriteLine("Неизвестный пункт меню, попробуйте снова.\n");
-                    break;
+                case "1": ShowTournamentBracket(); break;
+                case "2": CompareTwoTeams(); break;
+                case "3": ShowTeams(); break;
+                case "4": AddTeam(); break;
+                case "5": EditTeam(); break;
+                case "6": DeleteTeam(); break;
+                case "0": PrintColor("До новой встречи! 👋", ConsoleColor.Cyan); return;
+                default: PrintColor("Неизвестный пункт меню, попробуйте снова.\n", ConsoleColor.Yellow); break;
             }
         }
-
-        Console.WriteLine("Пока");
     }
 
-
-    static void ShowMenu()
+    private static void ShowMenu()
     {
-        Console.WriteLine("=== ESPORTS ANALYTICS ===");
+        PrintColor("=== ESPORTS ANALYTICS ===", ConsoleColor.Cyan);
         Console.WriteLine("1. Турнирная сетка (8 команд)");
         Console.WriteLine("2. Сравнить две команды на карте");
+        Console.WriteLine("3. Список команд (просмотр)");
+        Console.WriteLine("4. Добавить команду");
+        Console.WriteLine("5. Изменить команду");
+        Console.WriteLine("6. Удалить команду");
         Console.WriteLine("0. Выход");
         Console.Write("Выбор: ");
     }
 
+    // ---------- Вспомогательные методы ввода и вывода ----------
 
-    static void ShowTournamentBracket(DataService dataService, TourServiceW tourService)
+    private static string ReadLine() => (Console.ReadLine() ?? string.Empty).Trim();
+
+    private static double ReadDouble(string prompt, double min, double max)
     {
-        var teams = dataService.GetAllTeams();
+        while (true)
+        {
+            Console.Write(prompt);
+            var text = ReadLine().Replace(',', '.');
+
+            if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && value >= min && value <= max)
+                return value;
+
+            PrintColor($"Введите число от {min} до {max}.", ConsoleColor.Yellow);
+        }
+    }
+
+    private static int ReadInt(string prompt, int min, int max)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            if (int.TryParse(ReadLine(), out int value) && value >= min && value <= max)
+                return value;
+
+            PrintColor($"Введите целое число от {min} до {max}.", ConsoleColor.Yellow);
+        }
+    }
+
+    private static void PrintResult(bool ok, string error, string successText)
+    {
+        if (ok)
+            PrintColor($"✓ {successText}\n", ConsoleColor.Green);
+        else
+            PrintColor($"✗ Ошибка: {error}\n", ConsoleColor.Red);
+    }
+
+    private static void PrintColor(string text, ConsoleColor color)
+    {
+        var prevColor = Console.ForegroundColor;
+        Console.ForegroundColor = color;
+        Console.WriteLine(text);
+        Console.ForegroundColor = prevColor;
+    }
+
+    // ---------- Турнир и сравнение ----------
+
+    private static void ShowTournamentBracket()
+    {
+        var teams = DataService.GetAllTeams();
 
         if (teams.Count < 8)
         {
-            Console.WriteLine($"Нужно минимум 8 команд, а в базе только {teams.Count}.\n");
+            PrintColor($"Нужно минимум 8 команд, а в базе только {teams.Count}.\n", ConsoleColor.Yellow);
             return;
         }
 
-        var bracket = tourService.CalculateBracket(teams.Take(8).ToList());
+        var bracket = TourService.CalculateBracket(teams.Take(8).ToList());
 
-        Console.WriteLine("\n--- 1/4 ФИНАЛА ---");
-        PrintRound(bracket.QuarterFinals);
+        PrintColor("--- 1/4 ФИНАЛА ---", ConsoleColor.DarkYellow);
+        bracket.QuarterFinals.ForEach(PrintMatch);
 
-        Console.WriteLine("\n--- 1/2 ФИНАЛА ---");
-        PrintRound(bracket.SemiFinals);
+        PrintColor("\n--- 1/2 ФИНАЛА ---", ConsoleColor.DarkYellow);
+        bracket.SemiFinals.ForEach(PrintMatch);
 
-        Console.WriteLine("\n--- ФИНАЛ ---");
+        PrintColor("\n--- ФИНАЛ ---", ConsoleColor.DarkYellow);
         PrintMatch(bracket.GrandFinal);
 
-        string championName = bracket.GrandFinal?.Winner?.Name?.ToUpper() ?? "—";
-        Console.WriteLine($"\n🏆 ЧЕМПИОН: {championName}\n");
+        string championName = bracket.GrandFinal.Winner?.Name.ToUpper() ?? "—";
+        PrintColor($"\n🏆 ЧЕМПИОН: {championName}\n", ConsoleColor.Magenta);
     }
 
-    static void PrintRound(List<TourMatch> matches)
-    {
-        foreach (var match in matches)
-        {
-            PrintMatch(match);
-        }
-    }
-
-    static void PrintMatch(TourMatch match)
+    private static void PrintMatch(TourMatch match)
     {
         string nameA = match.TeamA?.Name ?? "?";
         string nameB = match.TeamB?.Name ?? "?";
         string winner = match.Winner?.Name ?? "?";
 
-        Console.WriteLine($"  {nameA} ({match.ProbabilityA:F0}%) vs {nameB} ({match.ProbabilityB:F0}%)  ->  победитель: {winner}");
+        Console.WriteLine($"  {nameA} ({match.ProbabilityA:F0}%) vs {nameB} ({match.ProbabilityB:F0}%) -> победитель: {winner}");
     }
 
-
-    static void CompareTwoTeams(DataService dataService, LogicService logicService)
+    private static void CompareTwoTeams()
     {
-        Console.WriteLine();
-        Console.WriteLine("Доступные команды: " + string.Join(", ", dataService.GetAllTeams().Select(t => t.Name)));
+        Console.WriteLine("Доступные команды: " + string.Join(", ", DataService.GetAllTeams().Select(t => t.Name)));
+
         Console.Write("Команда A: ");
-        string teamA = Console.ReadLine();
+        string teamA = ReadLine();
 
         Console.Write("Команда B: ");
-        string teamB = Console.ReadLine();
+        string teamB = ReadLine();
 
-        Console.WriteLine("Доступные карты: " + string.Join(", ", dataService.GetMaps()));
+        if (teamA.Equals(teamB, StringComparison.OrdinalIgnoreCase))
+        {
+            PrintColor("Выберите две разные команды для сравнения.\n", ConsoleColor.Yellow);
+            return;
+        }
+
+        Console.WriteLine("Доступные карты: " + string.Join(", ", DataService.GetMaps()));
         Console.Write("Карта: ");
-        string map = Console.ReadLine();
+        string map = ReadLine();
 
-        var result = logicService.Compare(teamA, teamB, map);
+        var result = LogicService.Compare(teamA, teamB, map);
 
-        Console.WriteLine();
-        Console.WriteLine(result.Message);
+        Console.WriteLine($"\n{result.Message}");
 
-        if (result.Flag)
+        if (result.Success)
         {
             Console.WriteLine($"  {result.TeamA.Name}: {result.StatA.WinRate}% ({result.StatA.MatchesPlayed} матчей, {result.StatA.RoundsWon}-{result.StatA.RoundsLost})");
             Console.WriteLine($"  {result.TeamB.Name}: {result.StatB.WinRate}% ({result.StatB.MatchesPlayed} матчей, {result.StatB.RoundsWon}-{result.StatB.RoundsLost})");
         }
 
         Console.WriteLine();
+    }
+
+    // ---------- Управление командами (CRUD) ----------
+
+    private static void ShowTeams()
+    {
+        var teams = DataService.GetAllTeams();
+
+        if (teams.Count == 0)
+        {
+            PrintColor("Команд пока нет.\n", ConsoleColor.Yellow);
+            return;
+        }
+
+        Console.WriteLine("Команды:");
+        for (int i = 0; i < teams.Count; i++)
+        {
+            var t = teams[i];
+            Console.WriteLine($"  {i + 1}. {t.Name} (карт со статистикой: {t.MapStats.Count}, средний винрейт: {t.GetAverageWinRate():F1}%)");
+        }
+
+        Console.Write("\nНазвание команды для подробной статистики (Enter - назад): ");
+        string name = ReadLine();
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            Console.WriteLine();
+            return;
+        }
+
+        var team = DataService.GetTeam(name);
+        if (team == null)
+        {
+            PrintColor("Команда не найдена.\n", ConsoleColor.Yellow);
+            return;
+        }
+
+        PrintTeam(team);
+    }
+
+    private static void PrintTeam(Team team)
+    {
+        Console.WriteLine($"\nКоманда: {team.Name}");
+        Console.WriteLine($"Логотип: {(string.IsNullOrWhiteSpace(team.Logo) ? "не задан" : team.Logo)}");
+
+        if (team.MapStats.Count == 0)
+        {
+            Console.WriteLine("Статистики по картам пока нет.");
+        }
+        else
+        {
+            foreach (var stat in team.MapStats.Values.OrderBy(s => s.MapName))
+            {
+                Console.WriteLine($"  {stat.MapName}: {stat.WinRate}% ({stat.MatchesPlayed} матчей, раунды {stat.RoundsWon}-{stat.RoundsLost})");
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+    private static void AddTeam()
+    {
+        Console.Write("Название новой команды: ");
+        string name = ReadLine();
+
+        Console.Write("Путь к логотипу (Enter - без логотипа): ");
+        string logo = ReadLine();
+
+        bool ok = DataService.AddTeam(name, logo, out string error);
+        PrintResult(ok, error, "Команда добавлена. Статистику по картам можно добавить через пункт 5.");
+    }
+
+    private static void EditTeam()
+    {
+        Console.Write("Название команды для изменения: ");
+        var team = DataService.GetTeam(ReadLine());
+
+        if (team == null)
+        {
+            PrintColor("Команда не найдена.\n", ConsoleColor.Yellow);
+            return;
+        }
+
+        Console.WriteLine("1. Изменить название и логотип");
+        Console.WriteLine("2. Добавить или изменить статистику по карте");
+        Console.WriteLine("3. Удалить статистику по карте");
+        Console.Write("Выбор: ");
+
+        switch (ReadLine())
+        {
+            case "1": EditTeamInfo(team); break;
+            case "2": SaveMapStat(team); break;
+            case "3": DeleteMapStat(team); break;
+            default: PrintColor("Неизвестный пункт, возвращаемся в меню.\n", ConsoleColor.Yellow); break;
+        }
+    }
+
+    private static void EditTeamInfo(Team team)
+    {
+        Console.Write($"Новое название (Enter - оставить {team.Name}): ");
+        string newName = ReadLine();
+        if (string.IsNullOrWhiteSpace(newName)) newName = team.Name;
+
+        Console.Write("Новый путь к логотипу (Enter - оставить прежний): ");
+        string newLogo = ReadLine();
+        if (string.IsNullOrWhiteSpace(newLogo)) newLogo = team.Logo;
+
+        bool ok = DataService.UpdateTeam(team.Name, newName, newLogo, out string error);
+        PrintResult(ok, error, "Команда изменена.");
+    }
+
+    private static void SaveMapStat(Team team)
+    {
+        Console.WriteLine("Доступные карты: " + string.Join(", ", DataService.GetMaps()));
+        Console.Write("Карта: ");
+        string map = ReadLine();
+
+        var stat = new MapStat
+        {
+            MapName = map,
+            WinRate = ReadDouble("Win Rate, % (0-100): ", 0, 100),
+            MatchesPlayed = ReadInt("Сыграно матчей: ", 0, 100000),
+            RoundsWon = ReadInt("Раундов выиграно: ", 0, 1000000),
+            RoundsLost = ReadInt("Раундов проиграно: ", 0, 1000000)
+        };
+
+        bool ok = DataService.SaveMapStat(team.Name, stat, out string error);
+        PrintResult(ok, error, "Статистика сохранена.");
+    }
+
+    private static void DeleteMapStat(Team team)
+    {
+        Console.Write("Карта, статистику по которой удалить: ");
+        string map = ReadLine();
+
+        bool ok = DataService.DeleteMapStat(team.Name, map, out string error);
+        PrintResult(ok, error, "Статистика по карте удалена.");
+    }
+
+    private static void DeleteTeam()
+    {
+        Console.Write("Название команды для удаления: ");
+        var team = DataService.GetTeam(ReadLine());
+
+        if (team == null)
+        {
+            PrintColor("Команда не найдена.\n", ConsoleColor.Yellow);
+            return;
+        }
+
+        Console.Write($"Удалить команду {team.Name}? (y/n): ");
+        if (ReadLine().Equals("y", StringComparison.OrdinalIgnoreCase))
+        {
+            bool ok = DataService.DeleteTeam(team.Name, out string error);
+            PrintResult(ok, error, "Команда удалена.");
+        }
+        else
+        {
+            PrintColor("Удаление отменено.\n", ConsoleColor.Yellow);
+        }
     }
 }

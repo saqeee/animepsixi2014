@@ -9,9 +9,7 @@ using EsportsCore.Services;
 
 namespace EsportsForms
 {
-    /// <summary>
-    /// Окно управления командами CRUD
-    /// </summary>
+
     [DesignerCategory("Code")]
     public class TeamsForm : Form
     {
@@ -25,30 +23,21 @@ namespace EsportsForms
 
         private readonly TextBox txtLogo = new TextBox();
 
-        /// <summary>Список статистики по картам выбранной команды</summary>
         private readonly ListBox listMaps = new ListBox();
 
-        /// <summary>Выбор карты для сохранения или удаления статистики</summary>
         private readonly ComboBox comboMap = new ComboBox();
 
-        /// <summary>Поле WR в процентах</summary>
         private readonly NumericUpDown numWinRate = new NumericUpDown();
 
-        /// <summary>Поле количества матчей</summary>
         private readonly NumericUpDown numMatches = new NumericUpDown();
 
-        /// <summary>Поле выигранных раундов</summary>
+
         private readonly NumericUpDown numRoundsWon = new NumericUpDown();
 
-        /// <summary>Поле проигранных раундов.</summary>
-        private readonly NumericUpDown numRoundsLost = new NumericUpDown();
 
-        /// <summary>Строка с сообщением об ошибке</summary>
+        private readonly NumericUpDown numRoundsLost = new NumericUpDown();
         private readonly Label lblStatus = new Label();
 
-        /// <summary>
-        /// Создаёт окно и показывает список команд.
-        /// </summary>
         public TeamsForm(DataService dataService)
         {
             _dataService = dataService;
@@ -56,10 +45,6 @@ namespace EsportsForms
             RefreshTeams(null);
         }
 
-
-        /// <summary>
-        /// Создает и расставляет все элементы окна
-        /// </summary>
         private void BuildUi()
         {
             Text = "Управление командами (CRUD)";
@@ -154,17 +139,6 @@ namespace EsportsForms
                 ForeColor = Color.White
             };
         }
-
-        /// <summary>
-        /// Создаёт кнопку в стиле остальных окон.
-        /// </summary>
-        /// <param name="text">Надпись на кнопке.</param>
-        /// <param name="x">Позиция по горизонтали.</param>
-        /// <param name="y">Позиция по вертикали.</param>
-        /// <param name="width">Ширина кнопки.</param>
-        /// <param name="color">Цвет кнопки.</param>
-        /// <param name="onClick">Обработчик нажатия.</param>
-        /// <returns>Готовая кнопка.</returns>
         private static Button MakeButton(string text, int x, int y, int width, Color color, EventHandler onClick)
         {
             var button = new Button
@@ -187,15 +161,6 @@ namespace EsportsForms
             control.BackColor = Color.FromArgb(40, 42, 60);
             control.ForeColor = Color.White;
         }
-
-        /// <summary>
-        /// Настраивает числовое поле и добавляет его на форму.
-        /// </summary>
-        /// <param name="box">Числовое поле.</param>
-        /// <param name="x">Позиция по горизонтали.</param>
-        /// <param name="width">Ширина поля.</param>
-        /// <param name="maximum">Максимальное значение.</param>
-        /// <param name="decimals">Сколько знаков после запятой показывать.</param>
         private void SetupNumber(NumericUpDown box, int x, int width, int maximum, int decimals)
         {
             StyleInput(box);
@@ -207,11 +172,6 @@ namespace EsportsForms
             Controls.Add(box);
         }
 
-
-        /// <summary>
-        /// Перечитывает список команд из хранилища и выделяет нужную.
-        /// </summary>
-        /// <param name="selectName">Название команды, которую надо выделить (null - никакую).</param>
         private void RefreshTeams(string? selectName)
         {
             listTeams.Items.Clear();
@@ -225,19 +185,12 @@ namespace EsportsForms
             ShowSelectedTeam();
         }
 
-        /// <summary>
-        /// Возвращает команду, выбранную в списке.
-        /// </summary>
-        /// <returns>Команда или null, если ничего не выбрано.</returns>
         private Team? GetSelectedTeam()
         {
             string? name = listTeams.SelectedItem as string;
             return name == null ? null : _dataService.GetTeam(name);
         }
 
-        /// <summary>
-        /// Показывает данные выбранной команды в полях и список её карт. Если команда не выбрана, очищает поля.
-        /// </summary>
         private void ShowSelectedTeam()
         {
             var team = GetSelectedTeam();
@@ -256,9 +209,6 @@ namespace EsportsForms
             RefreshMaps();
         }
 
-        /// <summary>
-        /// Перечитывает список карт выбранной команды.
-        /// </summary>
         private void RefreshMaps()
         {
             listMaps.Items.Clear();
@@ -274,34 +224,17 @@ namespace EsportsForms
             }
         }
 
-        /// <summary>
-        /// Показывает сообщение внизу окна: красным для ошибки, зелёным для успеха.
-        /// </summary>
-        /// <param name="text">Текст сообщения.</param>
-        /// <param name="isError">True, если это ошибка.</param>
         private void ShowStatus(string text, bool isError)
         {
             lblStatus.Text = text;
             lblStatus.ForeColor = isError ? Color.OrangeRed : Color.LightGreen;
         }
 
-        // ---------- обработчики выбора ----------
-
-        /// <summary>
-        /// При выборе команды показывает её данные.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void ListTeams_SelectedIndexChanged(object? sender, EventArgs e)
         {
             ShowSelectedTeam();
         }
 
-        /// <summary>
-        /// При выборе карты в списке переносит её значения в поля для редактирования.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void ListMaps_SelectedIndexChanged(object? sender, EventArgs e)
         {
             int index = listMaps.SelectedIndex;
@@ -315,13 +248,6 @@ namespace EsportsForms
             numRoundsLost.Value = stat.RoundsLost;
         }
 
-        // ---------- обработчики кнопок: команды ----------
-
-        /// <summary>
-        /// CREATE: добавляет новую команду с названием и логотипом из полей.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnAdd_Click(object? sender, EventArgs e)
         {
             if (!_dataService.AddTeam(txtName.Text, txtLogo.Text, out string error))
@@ -335,11 +261,6 @@ namespace EsportsForms
             ShowStatus($"Команда {addedName} добавлена. Теперь можно внести статистику по картам.", false);
         }
 
-        /// <summary>
-        /// UPDATE: сохраняет новые название и логотип выбранной команды.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnUpdate_Click(object? sender, EventArgs e)
         {
             var team = GetSelectedTeam();
@@ -360,11 +281,6 @@ namespace EsportsForms
             ShowStatus("Изменения сохранены.", false);
         }
 
-        /// <summary>
-        /// DELETE: удаляет выбранную команду после подтверждения.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnDelete_Click(object? sender, EventArgs e)
         {
             var team = GetSelectedTeam();
@@ -389,24 +305,12 @@ namespace EsportsForms
             ShowStatus($"Команда {deletedName} удалена.", false);
         }
 
-        /// <summary>
-        /// Снимает выделение и очищает поля, чтобы ввести данные новой команды.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnClear_Click(object? sender, EventArgs e)
         {
             RefreshTeams(null);
             ShowStatus(string.Empty, false);
         }
 
-        // ---------- обработчики кнопок: статистика по картам ----------
-
-        /// <summary>
-        /// Сохраняет статистику по выбранной карте: создаёт новую или заменяет существующую.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnSaveMap_Click(object? sender, EventArgs e)
         {
             var team = GetSelectedTeam();
@@ -442,11 +346,6 @@ namespace EsportsForms
             ShowStatus($"Статистика по карте {map} сохранена.", false);
         }
 
-        /// <summary>
-        /// Удаляет статистику выбранной команды по карте, выбранной в выпадающем списке.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnDeleteMap_Click(object? sender, EventArgs e)
         {
             var team = GetSelectedTeam();
@@ -473,11 +372,6 @@ namespace EsportsForms
             ShowStatus($"Статистика по карте {map} удалена.", false);
         }
 
-        /// <summary>
-        /// Закрывает окно.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void btnClose_Click(object? sender, EventArgs e)
         {
             Close();

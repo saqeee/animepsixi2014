@@ -178,9 +178,6 @@ namespace EsportsForms
             return bmp;
         }
 
-        /// <summary>
-        /// Сравнивает выбранные команды на выбранной карте и выводит результат
-        /// </summary>
         private void btnCalculate_Click(object? sender, EventArgs e)
         {
             string? teamA = comboBoxTeamA.SelectedItem?.ToString();

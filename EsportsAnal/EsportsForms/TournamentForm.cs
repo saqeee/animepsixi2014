@@ -14,11 +14,10 @@ namespace EsportsForms
         // сервис для получения данных команд и статистики
         private readonly DataService _dataService = new DataService();
 
-        // сервис для расчёта прогнозов матчей — та же логика, что и в консоли,
-        // никакого дублирования математики внутри формы больше нет
+        // сервис для расчёта прогнозов матчей - та же логика, что и в консоли
         private readonly TourServiceW _tourService;
 
-        // флаг для защиты от бесконечной рекурсии (StackOverflow)
+        // флаг для защиты от бесконечного повторения там
         private bool _isUpdating = false;
 
         public TournamentForm()
@@ -59,8 +58,7 @@ namespace EsportsForms
             RunFullCalculation();
         }
 
-        // обработка пары: сама математика прогноза считается в TourServiceW,
-        // здесь только валидация выбора и отрисовка результата (лейблы, цвета)
+        // проверка выбора и отрисовка результата (лейблы, цвета)
         private Team ProcessPair(ComboBox cbA, ComboBox cbB, Label lblA, Label lblB)
         {
             string nameA = cbA.SelectedItem?.ToString();

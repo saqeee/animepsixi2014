@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using EsportsCore.Services;
 
 namespace EsportsForms
-{ //adadadad
+{
     public partial class Form1 : Form
     {
         private DataService _dataService;

@@ -29,7 +29,12 @@ namespace EsportsCore.Services
         {
             this.dataService = dataService;
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="a"></param>
+        /// <param name="b"></param>
+        /// <returns></returns>
         public TourMatch PredictMatch(Team a, Team b)
         {
             if (a == null && b == null) return new TourMatch();

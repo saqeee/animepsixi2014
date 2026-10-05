@@ -5,21 +5,36 @@ using EsportsCore.Models;
 
 namespace EsportsCore.Services
 {
+    /// <summary>
+    /// Хранилище команд в памяти и CRUD-операции над ним:
+    /// создание, чтение, изменение и удаление команд и их статистики по картам.
+    /// Данные живут, пока работает программа.
+    /// </summary>
     public class DataService
     {
-        private List<Team> teams = new List<Team>();
+        /// <summary>Все команды.</summary>
+        private readonly List<Team> teams = new List<Team>();
 
+        /// <summary>Пул карт: статистику можно хранить только по этим картам.</summary>
+        private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
+
+        /// <summary>
+        /// Создаёт сервис и сразу заполняет его стартовыми данными.
+        /// </summary>
         public DataService()
         {
             LoadData();
         }
 
+        /// <summary>
+        /// Заполняет список команд стартовыми данными.
+        /// </summary>
         private void LoadData()
         {
             teams.Add(new Team
             {
                 Name = "Spirit",
-                Logo = @"Services\logo\spirit.png",
+                Logo = "Services/logo/spirit.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 85.0, MatchesPlayed = 10, RoundsWon = 162, RoundsLost = 98 },
@@ -35,7 +50,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "MOUZ",
-                Logo = @"Services\logo\mouz.png",
+                Logo = "Services/logo/mouz.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 65.0, MatchesPlayed = 8, RoundsWon = 120, RoundsLost = 100 },
@@ -51,7 +66,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "FaZe",
-                Logo = @"Services\logo\faze.png",
+                Logo = "Services/logo/faze.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 70.0, MatchesPlayed = 12, RoundsWon = 155, RoundsLost = 110 },
@@ -67,7 +82,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "Vitality",
-                Logo = @"Services\logo\vitality.png",
+                Logo = "Services/logo/vitality.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 72.0, MatchesPlayed = 11, RoundsWon = 148, RoundsLost = 95 },
@@ -83,7 +98,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "NAVI",
-                Logo = @"Services\logo\navi.png",
+                Logo = "Services/logo/navi.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 68.0, MatchesPlayed = 9, RoundsWon = 130, RoundsLost = 95 },
@@ -99,7 +114,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "G2",
-                Logo = @"Services\logo\g2.png",
+                Logo = "Services/logo/g2.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 75.0, MatchesPlayed = 10, RoundsWon = 140, RoundsLost = 100 },
@@ -115,7 +130,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "FURIA",
-                Logo = @"Services\logo\furia.png",
+                Logo = "Services/logo/furia.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 60.0, MatchesPlayed = 8, RoundsWon = 110, RoundsLost = 105 },
@@ -131,7 +146,7 @@ namespace EsportsCore.Services
             teams.Add(new Team
             {
                 Name = "Falcons",
-                Logo = @"Services\logo\falcons.png",
+                Logo = "Services/logo/falcons.png",
                 MapStats = new Dictionary<string, MapStat>
                 {
                     ["mirage"] = new MapStat { MapName = "Mirage", WinRate = 80.0, MatchesPlayed = 12, RoundsWon = 170, RoundsLost = 110 },
@@ -145,19 +160,146 @@ namespace EsportsCore.Services
             });
         }
 
+        /// <summary>
+        /// Возвращает все команды.
+        /// </summary>
         public List<Team> GetAllTeams()
         {
-            return teams;
+            return new List<Team>(teams);
         }
 
-        public Team GetTeam(string teamName)
+        /// <summary>
+        /// Ищет команду по названию.
+        /// </summary>
+        public Team? GetTeam(string teamName)
         {
-            return teams.FirstOrDefault(t => t.Name.Equals(teamName, StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(teamName)) return null;
+
+            string name = teamName.Trim();
+            return teams.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// Возвращает пул карт.
+        /// </summary>
+        /// <returns>Список названий карт.</returns>
         public List<string> GetMaps()
         {
-            return new List<string> { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
+            return new List<string>(Maps);
+        }
+
+        public bool AddTeam(string name, string logo, out string error)
+        {
+            error = string.Empty;
+            name = (name ?? string.Empty).Trim();
+
+            if (string.IsNullOrEmpty(name))
+            {
+                error = "Название команды не может быть пустым";
+                return false;
+            }
+
+            if (GetTeam(name) != null)
+            {
+                error = $"Команда {name} уже существует";
+                return false;
+            }
+
+            teams.Add(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() });
+            return true;
+        }
+        public bool UpdateTeam(string oldName, string newName, string logo, out string error)
+        {
+            error = string.Empty;
+            newName = (newName ?? string.Empty).Trim();
+
+            var team = GetTeam(oldName);
+            if (team == null)
+            {
+                error = "Команда не найдена";
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(newName))
+            {
+                error = "Название команды не может быть пустым";
+                return false;
+            }
+
+            var existingTeam = GetTeam(newName);
+            if (existingTeam != null && existingTeam != team)
+            {
+                error = $"Команда {newName} уже существует";
+                return false;
+            }
+
+            //Обновляем имя и логотип
+            team.Name = newName;
+            team.Logo = (logo ?? string.Empty).Trim();
+            return true;
+        }
+
+        public bool SaveMapStat(string teamName, MapStat stat, out string error)
+        {
+            error = string.Empty;
+
+            var team = GetTeam(teamName);
+            if (team == null)
+            {
+                error = "Команда не найдена";
+                return false;
+            }
+
+            if (stat.WinRate < 0 || stat.WinRate > 100)
+            {
+                error = "WR должен быть от 0 до 100";
+                return false;
+            }
+
+            if (stat.MatchesPlayed < 0 || stat.RoundsWon < 0 || stat.RoundsLost < 0)
+            {
+                error = "Количество матчей и раундов не может быть отрицательным";
+                return false;
+            }
+
+            team.SetMapStat(stat);
+            return true;
+        }
+
+
+        public bool DeleteTeam(string name, out string error)
+        {
+            error = string.Empty;
+
+            var team = GetTeam(name);
+            if (team == null)
+            {
+                error = "Команда не найдена.";
+                return false;
+            }
+
+            teams.Remove(team);
+            return true;
+        }
+
+        public bool DeleteMapStat(string teamName, string mapName, out string error)
+        {
+            error = string.Empty;
+
+            var team = GetTeam(teamName);
+            if (team == null)
+            {
+                error = "Команда не найдена.";
+                return false;
+            }
+
+            if (!team.RemoveMapStat(mapName))
+            {
+                error = $"У команды {team.Name} нет статистики по карте {mapName}.";
+                return false;
+            }
+
+            return true;
         }
     }
 }

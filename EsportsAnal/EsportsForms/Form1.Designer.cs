@@ -138,7 +138,6 @@
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
             Name = "Form1";
             Text = "Вероятность победы в матче";
-            Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)pictureBoxA).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBoxB).EndInit();
             ResumeLayout(false);

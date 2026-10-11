@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema; // ПР2: для [NotMapped]
+using DataAccessLayer; // ПР2: IDomainObject
 using System.Linq;
 
 namespace EsportsCore.Models
@@ -6,15 +8,20 @@ namespace EsportsCore.Models
     /// <summary>
     /// Команда
     /// </summary>
-    public class Team
+    public class Team : IDomainObject // ПР2: модель реализует IDomainObject
     {
         /// <summary>Винрейт, который считается нейтральным, если по команде нет данных</summary>
         public const double NeutralWinRate = 50.0;
+
+        // ПР2: Id - первичный ключ, присваивается БД
+        public int Id { get; set; }
 
         public string Name { get; set; } = string.Empty;
 
         public string Logo { get; set; } = string.Empty;
 
+        // ПР2: словарь не хранится в таблице Team: статистика лежит в таблице MapStat, DataService подставляет её сюда
+        [NotMapped]
         public Dictionary<string, MapStat> MapStats { get; set; } = new Dictionary<string, MapStat>();
 
         /// <summary>

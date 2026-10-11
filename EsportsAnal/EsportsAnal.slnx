@@ -1,6 +1,7 @@
-<Solution>
+﻿<Solution>
   <Folder Name="/other/" />
   <Project Path="EsportsConsole/EsportsConsole.csproj" Id="25f057d5-6840-4937-84b5-bf97515a48c7" />
+  <Project Path="DataAccessLayer/DataAccessLayer.csproj" Id="9c1b7d52-3a64-4f0e-8d1a-6b2e5f7a4c10" />
   <Project Path="EsportsCore/EsportsCore.csproj" Id="f40b250d-72ce-4648-8d1d-c71552e84c2a" />
   <Project Path="EsportsForms/EsportsForms.csproj" Id="5778b446-587b-434f-9959-6859bc6d53df" />
 </Solution>

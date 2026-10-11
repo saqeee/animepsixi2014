@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- ПР2: подключаем слой доступа к данным -->
+    <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- все логотипы копируются рядом с программой, новые png подхватятся сами -->
     <None Update="Services\logo\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

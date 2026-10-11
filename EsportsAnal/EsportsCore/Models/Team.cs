@@ -32,15 +32,10 @@ namespace EsportsCore.Models
         /// <summary>
         /// Добавляет статистику по карте или заменяет уже существующую.
         /// </summary>
-        /// <param name="stat">Статистика, название карты берётся из нее самой.</param>
         public void SetMapStat(MapStat stat)
         {
             MapStats[MakeKey(stat.MapName)] = stat;
         }
-
-        /// <summary>
-        /// Удаляет статистику по карте.
-        /// </summary>
 
         public bool RemoveMapStat(string mapName)
         {
@@ -49,9 +44,6 @@ namespace EsportsCore.Models
             return MapStats.Remove(MakeKey(mapName));
         }
 
-        /// <summary>
-        /// Считает средний винрейт по всем картам. Карты где сыграно больше матчей весят больше.
-        /// </summary>
         public double GetAverageWinRate()
         {
             if (MapStats.Count == 0) return NeutralWinRate;
@@ -65,7 +57,7 @@ namespace EsportsCore.Models
         }
 
         /// <summary>
-        /// Превращает название карты в ключ словаря: без пробелов по краям и в нижнем регистре.
+        /// Превращает название карты в ключ словаря
         /// </summary>
         private static string MakeKey(string mapName)
         {

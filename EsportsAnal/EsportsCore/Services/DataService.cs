@@ -233,7 +233,6 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            //Обновляем имя и логотип
             team.Name = newName;
             team.Logo = (logo ?? string.Empty).Trim();
             return true;

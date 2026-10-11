@@ -25,13 +25,10 @@ namespace EsportsCore.Services
     /// </summary>
     public class TourBracketRes
     {
-        /// <summary>Четвертьфиналы</summary>
         public List<TourMatch> QuarterFinals { get; set; } = new List<TourMatch>();
 
-        /// <summary>Полуфиналы</summary>
         public List<TourMatch> SemiFinals { get; set; } = new List<TourMatch>();
 
-        /// <summary>Финал</summary>
         public TourMatch GrandFinal { get; set; } = new TourMatch();
     }
 

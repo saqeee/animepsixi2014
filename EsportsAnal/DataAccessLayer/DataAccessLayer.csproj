@@ -9,9 +9,7 @@
 
   <ItemGroup>
     <!-- 
-	
-
-оба сценария работы с БД подключаются через NuGet -->
+	-->
     <PackageReference Include="Dapper" Version="2.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" />
   </ItemGroup>

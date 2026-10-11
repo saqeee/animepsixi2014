@@ -9,7 +9,7 @@ using EsportsCore.Services;
 namespace EsportsForms
 {
     /// <summary>
-    /// Главная форма: прогноз турнирной сетки на 8 команд.
+    /// прогноз турнирной сетки на 8 команд
     /// </summary>
     public partial class TournamentForm : Form
     {
@@ -20,16 +20,16 @@ namespace EsportsForms
         private bool _isUpdating = false;
 
         /// <summary>
-        /// Создаёт форму со своим новым DataService.
+        /// Создаёт форму со своим новым DataService
         /// </summary>
         public TournamentForm() : this(new DataService())
         {
         }
 
         /// <summary>
-        /// Создаёт форму, которая работает с переданным сервисом данных.
+        /// Создаёт форму, которая работает с переданным сервисом данных
         /// </summary>
-        /// <param name="dataService">Сервис данных с командами и статистикой.</param>
+        /// <param name="dataService">Сервис данных с командами и статистикой</param>
         public TournamentForm(DataService dataService)
         {
             _dataService = dataService;
@@ -42,7 +42,7 @@ namespace EsportsForms
 
         /// <summary>
         /// Заполняет списки четвертьфиналов командами
-        /// Если команд меньше 8, лишние списки остаются пустыми.
+        /// Если команд меньше 8, лишние списки остаются пустыми
         /// </summary>
         private void InitInitialTeams()
         {
@@ -139,7 +139,6 @@ namespace EsportsForms
             }
             finally
             {
-                // флаг сбрасывается всегда, даже если выше случилась ошибка
                 _isUpdating = false;
             }
         }

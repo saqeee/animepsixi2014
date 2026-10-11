@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DataAccessLayer
 {
     /// <summary>
-    /// настройки подключения.
+    /// настройки подключения
     /// </summary>
     public static class DbSettings
     {
@@ -13,8 +13,7 @@ namespace DataAccessLayer
     }
 
     /// <summary>
-    /// EF Сам находит все классы, которые реализуют IDomainObject,
-    /// поэтому DataAccessLayer не зависит от проекта с моделями.
+    /// EF Сам находит все классы, которые реализуют IDomainObject
     /// </summary>
     public class Context : DbContext
     {

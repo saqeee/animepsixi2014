@@ -5,25 +5,22 @@ using Microsoft.Data.Sqlite;
 namespace DataAccessLayer
 {
     /// <summary>
-    /// ПР2: Dapper-сценарий. Реализация IRepository на обычных SQL-запросах через Dapper.
-    /// Таблица называется как класс, колонки - это простые свойства (число, строка) кроме Id.
+    /// Реализация IRepository на обычных SQL запросах
+    /// Таблица называется как класс, колонки это простые свойства кроме Id
     /// </summary>
-    /// <typeparam name="T">Тип сущности.</typeparam>
+    /// <typeparam name="T">Тип сущности</typeparam>
     public class DapperRepository<T> : IRepository<T> where T : class, IDomainObject
     {
-        /// <summary>Имя таблицы (совпадает с тем, что создаёт EF).</summary>
+        /// <summary>Имя таблицы</summary>
         private static readonly string Table = typeof(T).Name;
 
-        /// <summary>Свойства, которые хранятся колонками. Словари и коллекции сюда не попадают.</summary>
+        /// <summary>Свойства которые хранятся колонками</summary>
         private static readonly PropertyInfo[] Columns = typeof(T).GetProperties()
             .Where(p => p.Name != nameof(IDomainObject.Id) && p.CanRead && p.CanWrite && IsSimple(p.PropertyType))
             .ToArray();
 
         /// <summary>
-        /// Создаёт репозиторий и готовит таблицу.
-        /// Выполняет CREATE TABLE IF NOT EXISTS: если таблицы ещё нет, она создаётся
-        /// (Id с автоинкрементом и колонки по свойствам класса), если есть, ничего не меняется.
-        /// Файл БД при первом обращении создаётся автоматически.
+        /// Создаёт репозиторий и готовит таблицу если таблицы ещё нет она создаётся
         /// </summary>
         public DapperRepository()
         {
@@ -35,10 +32,7 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Добавляет новую сущность в таблицу.
-        /// Собирает запрос вида INSERT INTO Таблица (Колонки) VALUES (@Параметры), значения
-        /// берутся из свойств объекта. Затем запрос last_insert_rowid() возвращает Id, который
-        /// выдала БД, и он записывается в entity.Id.
+        /// Добавляет новую сущность в таблицу
         /// </summary>
         /// <param name="entity">Новая сущность, которую нужно сохранить.</param>
         public void Add(T entity)
@@ -52,10 +46,9 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Удаляет запись с указанным Id (DELETE FROM Таблица WHERE Id = @id).
-        /// Если записи с таким Id нет, запрос ничего не удаляет и ошибки не будет.
+        /// Удаляет запись с указанным Id
         /// </summary>
-        /// <param name="id">Id записи, которую нужно удалить.</param>
+        /// <param name="id">Id записи которую нужно удалить</param>
         public void Delete(int id)
         {
             string sql = $"DELETE FROM {Table} WHERE Id = @id";
@@ -65,10 +58,10 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Читает все записи таблицы (SELECT * FROM Таблица).
-        /// Dapper превращает каждую строку в объект T, сопоставляя колонки со свойствами по имени.
+        /// Читает все записи таблицы
+        /// Dapper превращает каждую строку в объект T
         /// </summary>
-        /// <returns>Список всех сущностей таблицы (пустой, если записей нет).</returns>
+        /// <returns>Список всех сущностей таблицы</returns>
         public List<T> ReadAll()
         {
             string sql = $"SELECT * FROM {Table}";
@@ -78,10 +71,10 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Ищет одну запись по Id (SELECT * FROM Таблица WHERE Id = @id).
+        /// Ищет одну запись по Id
         /// </summary>
-        /// <param name="id">Id нужной записи.</param>
-        /// <returns>Найденная сущность или null, если записи с таким Id нет.</returns>
+        /// <param name="id">Id нужной записи</param>
+        /// <returns>Найденная сущность или null</returns>
         public T? ReadById(int id)
         {
             string sql = $"SELECT * FROM {Table} WHERE Id = @id";
@@ -91,11 +84,10 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Сохраняет изменения существующей записи.
+        /// Сохраняет изменения существующей записи
         /// Собирает запрос вида UPDATE Таблица SET Колонка = @Колонка, ... WHERE Id = @Id:
-        /// запись определяется по entity.Id, а все колонки перезаписываются значениями из объекта.
         /// </summary>
-        /// <param name="entity">Сущность с новыми значениями полей и существующим Id.</param>
+        /// <param name="entity">Сущность с новыми значениями полей и существующим Id</param>
         public void Update(T entity)
         {
             string set = string.Join(", ", Columns.Select(c => $"{c.Name} = @{c.Name}"));
@@ -105,10 +97,8 @@ namespace DataAccessLayer
             db.Execute(sql, entity);
         }
 
-        /// <summary>Простой тип = строка или число/bool (то, что кладётся в одну колонку).</summary>
         private static bool IsSimple(Type type) => type == typeof(string) || type.IsPrimitive;
 
-        /// <summary>Тип колонки SQLite для свойства.</summary>
         private static string SqlType(Type type)
         {
             if (type == typeof(double) || type == typeof(float)) return "REAL";

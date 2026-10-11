@@ -7,40 +7,32 @@ using DataAccessLayer; // ПР2: репозитории
 namespace EsportsCore.Services
 {
     /// <summary>
-    /// Бизнес-логика работы с данными: CRUD над командами и их статистикой по картам.
-    /// ПР2: данные хранятся в БД и доступны через IRepository, а не в списке в памяти.
+    /// CRUD над командами и их статистикой по картам
     /// </summary>
     public class DataService
     {
-        // ПР2: список List<Team> заменён репозиториями. Сценарий работы с БД выбирается этими строками:
-        // EntityRepository - Entity Framework, DapperRepository - Dapper (поменять оба типа в обеих строках).
-        /// <summary>Хранилище команд.</summary>
         private readonly IRepository<Team> teams = new EntityRepository<Team>();
         // private readonly IRepository<Team> teams = new DapperRepository<Team>();
 
-        /// <summary>Хранилище статистики по картам.</summary>
         private readonly IRepository<MapStat> stats = new EntityRepository<MapStat>();
         // private readonly IRepository<MapStat> stats = new DapperRepository<MapStat>();
 
-        /// <summary>Пул карт: статистику можно хранить только по этим картам.</summary>
         private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
 
         /// <summary>
-        /// Создаёт сервис и подключается к БД.
-        /// Если база пустая, заполняет её стартовыми командами и статистикой.
+        /// Создаёт сервис и подключается к БД
+        /// Если база пустая заполняет её стартовыми командами и статистикой
         /// </summary>
         public DataService()
         {
-            // ПР2: стартовые данные кладём в БД только если она пустая
             if (teams.ReadAll().Count == 0) LoadData();
         }
 
         /// <summary>
-        /// Заполняет список команд стартовыми данными.
+        /// Заполняет список команд стартовыми данными
         /// </summary>
         private void LoadData()
         {
-            // ПР2: собираем стартовые команды во временный список, потом сохраняем в БД
             var seed = new List<Team>();
 
             seed.Add(new Team
@@ -171,7 +163,6 @@ namespace EsportsCore.Services
                 }
             });
 
-            // ПР2: сохраняем в БД: сначала команду (БД выдаёт ей Id), потом её статистику с этим Id
             foreach (var team in seed)
             {
                 teams.Add(team);
@@ -184,12 +175,11 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Возвращает все команды.
+        /// Возвращает все команды
         /// </summary>
-        /// <returns>Список команд из БД, в каждой уже подставлена статистика по картам.</returns>
+        /// <returns>Список команд из БД в каждой уже подставлена статистика по картам</returns>
         public List<Team> GetAllTeams()
         {
-            // ПР2: читаем из БД; статистику по картам подставляем в каждую команду
             var allStats = stats.ReadAll();
             var result = teams.ReadAll();
             foreach (var team in result) AttachStats(team, allStats);
@@ -197,23 +187,22 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Ищет команду по названию (регистр не важен).
+        /// Ищет команду по названию
         /// </summary>
-        /// <param name="teamName">Название команды.</param>
-        /// <returns>Команда со статистикой или null, если не найдена или название пустое.</returns>
+        /// <param name="teamName">Название команды</param>
+        /// <returns>Команда со статистикой или null если не найдена или название пустое</returns>
         public Team? GetTeam(string teamName)
         {
             if (string.IsNullOrWhiteSpace(teamName)) return null;
 
             string name = teamName.Trim();
-            // ПР2: ищем среди команд из БД
             var team = teams.ReadAll().FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
             if (team != null) AttachStats(team, stats.ReadAll());
             return team;
         }
 
         /// <summary>
-        /// ПР2: кладёт в Team.MapStats строки статистики из БД, у которых TeamId равен Id команды.
+        /// кладет в Team.MapStats строки статистики из БД у которых TeamId равен Id команды
         /// </summary>
         private static void AttachStats(Team team, List<MapStat> allStats)
         {
@@ -224,21 +213,21 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Возвращает пул карт.
+        /// Возвращает пул карт
         /// </summary>
-        /// <returns>Список названий карт.</returns>
+        /// <returns>Список названий карт</returns>
         public List<string> GetMaps()
         {
             return new List<string>(Maps);
         }
 
         /// <summary>
-        /// Добавляет команду.
+        /// Добавляет команду
         /// </summary>
-        /// <param name="name">Название команды.</param>
-        /// <param name="logo">Путь к логотипу (может быть пустым).</param>
-        /// <param name="error">Текст ошибки, если добавить не удалось.</param>
-        /// <returns>true, если команда добавлена; иначе false.</returns>
+        /// <param name="name">Название команды</param>
+        /// <param name="logo">Путь к логотипу</param>
+        /// <param name="error">Текст ошибки если добавить не удалось</param>
+        /// <returns>true если команда добавлена иначе false</returns>
         public bool AddTeam(string name, string logo, out string error)
         {
             error = string.Empty;
@@ -256,18 +245,18 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            teams.Add(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() }); // ПР2: было teams.Add в список
+            teams.Add(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() });
             return true;
         }
 
         /// <summary>
-        /// Меняет название и логотип команды.
+        /// Меняет название и логотип команды
         /// </summary>
-        /// <param name="oldName">Текущее название команды.</param>
-        /// <param name="newName">Новое название команды.</param>
-        /// <param name="logo">Новый путь к логотипу.</param>
-        /// <param name="error">Текст ошибки, если сохранить не удалось.</param>
-        /// <returns>true, если изменения сохранены; иначе false.</returns>
+        /// <param name="oldName">Текущее название команды</param>
+        /// <param name="newName">Новое название команды</param>
+        /// <param name="logo">Новый путь к логотипу</param>
+        /// <param name="error">Текст ошибки если сохранить не удалось</param>
+        /// <returns>true если изменения сохранены иначе false.</returns>
         public bool UpdateTeam(string oldName, string newName, string logo, out string error)
         {
             error = string.Empty;
@@ -287,7 +276,7 @@ namespace EsportsCore.Services
             }
 
             var existingTeam = GetTeam(newName);
-            // ПР2: сравниваем по Id, потому что из БД каждый раз приходят новые объекты и сравнение ссылок не работает
+            // сравниваем по Id
             if (existingTeam != null && existingTeam.Id != team.Id)
             {
                 error = $"Команда {newName} уже существует";
@@ -296,17 +285,17 @@ namespace EsportsCore.Services
 
             team.Name = newName;
             team.Logo = (logo ?? string.Empty).Trim();
-            teams.Update(team); // ПР2: сохраняем изменения в БД
+            teams.Update(team);
             return true;
         }
 
         /// <summary>
-        /// Добавляет статистику команды по карте или заменяет уже существующую.
+        /// Добавляет статистику команды по карте или заменяет уже существующую
         /// </summary>
-        /// <param name="teamName">Название команды.</param>
-        /// <param name="stat">Статистика по карте.</param>
-        /// <param name="error">Текст ошибки, если сохранить не удалось.</param>
-        /// <returns>true, если статистика сохранена; иначе false.</returns>
+        /// <param name="teamName">Название команды</param>
+        /// <param name="stat">Статистика по карте</param>
+        /// <param name="error">Текст ошибки если сохранить не удалось</param>
+        /// <returns>true если статистика сохранена иначе false.</returns>
         public bool SaveMapStat(string teamName, MapStat stat, out string error)
         {
             error = string.Empty;
@@ -330,7 +319,7 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            // ПР2: если статистика по этой карте уже есть - обновляем ту же запись, иначе добавляем новую
+            // если статистика по этой карте уже есть обновляем ту же запись иначе добавляем новую
             stat.TeamId = team.Id;
             var existing = team.GetMapStat(stat.MapName);
             if (existing == null)
@@ -347,11 +336,11 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Удаляет команду вместе со всей её статистикой.
+        /// Удаляет команду вместе со всей её статистикой
         /// </summary>
-        /// <param name="name">Название команды.</param>
-        /// <param name="error">Текст ошибки, если удалить не удалось.</param>
-        /// <returns>true, если команда удалена; иначе false.</returns>
+        /// <param name="name">Название команды</param>
+        /// <param name="error">Текст ошибки если удалить не удалось</param>
+        /// <returns>true если команда удалена иначе false</returns>
         public bool DeleteTeam(string name, out string error)
         {
             error = string.Empty;
@@ -363,7 +352,7 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            // ПР2: сначала удаляем статистику команды, потом саму команду
+            //сначала удаляем статистику команды, потом саму команду
             foreach (var stat in stats.ReadAll().Where(s => s.TeamId == team.Id))
             {
                 stats.Delete(stat.Id);
@@ -374,12 +363,12 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Удаляет статистику команды по карте.
+        /// Удаляет статистику команды по карте
         /// </summary>
-        /// <param name="teamName">Название команды.</param>
-        /// <param name="mapName">Название карты.</param>
-        /// <param name="error">Текст ошибки, если удалить не удалось.</param>
-        /// <returns>true, если статистика удалена; иначе false.</returns>
+        /// <param name="teamName">Название команды</param>
+        /// <param name="mapName">Название карты</param>
+        /// <param name="error">Текст ошибки если удалить не удалось</param>
+        /// <returns>true если статистика удалена иначе false.</returns>
         public bool DeleteMapStat(string teamName, string mapName, out string error)
         {
             error = string.Empty;
@@ -391,7 +380,6 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            // ПР2: находим запись статистики и удаляем её из БД по Id
             var stat = team.GetMapStat(mapName);
             if (stat == null)
             {

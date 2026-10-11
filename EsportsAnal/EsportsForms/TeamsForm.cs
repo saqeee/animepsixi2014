@@ -11,7 +11,7 @@ namespace EsportsForms
 {
 
     /// <summary>
-    /// Форма управления командами (CRUD): список команд, их название, логотип и статистика по картам.
+    /// Форма управления командами (CRUD)
     /// </summary>
     [DesignerCategory("Code")]
     public class TeamsForm : Form
@@ -42,9 +42,9 @@ namespace EsportsForms
         private readonly Label lblStatus = new Label();
 
         /// <summary>
-        /// Создаёт форму и сразу показывает список команд.
+        /// Создаёт форму и сразу показывает список команд
         /// </summary>
-        /// <param name="dataService">Общий сервис данных, через который форма читает и меняет команды.</param>
+        /// <param name="dataService">Общий сервис данных, через который форма читает и меняет команды</param>
         public TeamsForm(DataService dataService)
         {
             _dataService = dataService;

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema; // ПР2: для [NotMapped]
-using DataAccessLayer; // ПР2: IDomainObject
+using DataAccessLayer;
 using System.Linq;
 
 namespace EsportsCore.Models
@@ -27,6 +27,8 @@ namespace EsportsCore.Models
         /// <summary>
         /// Возвращает статистику команды по карте
         /// </summary>
+        /// <param name="mapName">Название команды</param>
+        /// <returns>Стата по карте</returns>
 
         public MapStat? GetMapStat(string mapName)
         {
@@ -39,6 +41,7 @@ namespace EsportsCore.Models
         /// <summary>
         /// Добавляет статистику по карте или заменяет уже существующую.
         /// </summary>
+        /// <param name="stat">стата</param>
         public void SetMapStat(MapStat stat)
         {
             MapStats[MakeKey(stat.MapName)] = stat;
@@ -63,9 +66,6 @@ namespace EsportsCore.Models
             return MapStats.Values.Sum(m => m.WinRate * m.MatchesPlayed) / totalMatches;
         }
 
-        /// <summary>
-        /// Превращает название карты в ключ словаря
-        /// </summary>
         private static string MakeKey(string mapName)
         {
             return mapName.Trim().ToLowerInvariant();

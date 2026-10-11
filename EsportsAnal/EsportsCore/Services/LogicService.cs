@@ -48,16 +48,21 @@ namespace EsportsCore.Services
         /// </summary>
         public LogicService() : this(new DataService()) { }
         /// <summary>
-        /// Создаёт сервис сравнения
+        /// Создаёт сервис поверх уже существующего DataService.
         /// </summary>
+        /// <param name="dataService">Сервис данных, с которым будет работать LogicService.</param>
         public LogicService(DataService dataService)
         {
             this.dataService = dataService;
         }
 
         /// <summary>
-        /// Сравнивает винрейты двух команд на карте и определяет кто сильнее
+        /// Сравнивает винрейты двух команд на карте и определяет, кто сильнее.
         /// </summary>
+        /// <param name="teamAName">Название первой команды.</param>
+        /// <param name="teamBName">Название второй команды.</param>
+        /// <param name="mapName">Название карты.</param>
+        /// <returns>Результат сравнения: победитель, разница WR и сообщение; при ошибке Success = false.</returns>
         public CompareResult Compare(string teamAName, string teamBName, string mapName)
         {
             var teamA = dataService.GetTeam(teamAName);
@@ -109,76 +114,75 @@ namespace EsportsCore.Services
                 Message = message
             };
         }
-/// <summary>
-/// 
-/// </summary>
-/// <returns>ВОзвращает все команды</returns>
+        /// <summary>
+        /// Возвращает все команды.
+        /// </summary>
+        /// <returns>Список всех команд со статистикой.</returns>
         public List<Team> GetAllTeams() => dataService.GetAllTeams();
-/// <summary>
-/// 
-/// </summary>
-/// <param name="name">Имя команды</param>
-/// <returns>Возвращает команду</returns>
+        /// <summary>
+        /// Ищет команду по названию.
+        /// </summary>
+        /// <param name="name">Название команды.</param>
+        /// <returns>Команда или null, если не найдена.</returns>
         public Team? GetTeam(string name) => dataService.GetTeam(name);
-/// <summary>
-/// 
-/// </summary>
-/// <returns>ВОзвращает список карт</returns>
+        /// <summary>
+        /// Возвращает пул карт.
+        /// </summary>
+        /// <returns>Список названий карт.</returns>
         public List<string> GetMaps() => dataService.GetMaps();
-/// <summary>
-/// 
-/// </summary>
-/// 
-/// <param name="name">Название команды</param>
-/// <param name="logo">Логотип если есть вообще</param>
-/// <param name="error">Соо об ошибке</param>
-/// <returns>Добавляет команду</returns>
+        /// <summary>
+        /// Добавляет новую команду.
+        /// </summary>
+        /// <param name="name">Название команды.</param>
+        /// <param name="logo">Путь к логотипу (может быть пустым).</param>
+        /// <param name="error">Текст ошибки, если добавить не удалось.</param>
+        /// <returns>true, если команда добавлена; иначе false.</returns>
         public bool AddTeam(string name, string logo, out string error) => dataService.AddTeam(name, logo, out error);
-/// <summary>
-/// Обновляет команду
-/// </summary>
-/// <param name="oldName">Старое название команды</param>
-/// <param name="newName">Новое имя команды</param>
-/// <param name="logo">Лого если есть</param>
-/// <param name="error">Соо об ошике</param>
-/// <returns></returns>
+        /// <summary>
+        /// Меняет название и логотип команды.
+        /// </summary>
+        /// <param name="oldName">Текущее название команды.</param>
+        /// <param name="newName">Новое название команды.</param>
+        /// <param name="logo">Новый путь к логотипу.</param>
+        /// <param name="error">Текст ошибки, если сохранить не удалось.</param>
+        /// <returns>true, если изменения сохранены; иначе false.</returns>
         public bool UpdateTeam(string oldName, string newName, string logo, out string error) => dataService.UpdateTeam(oldName, newName, logo, out error);
-/// <summary>
-/// 
-/// </summary>
-/// <param name="name"></param>
-/// <param name="error"></param>
-/// <returns></returns>
+        /// <summary>
+        /// Удаляет команду вместе со всей её статистикой.
+        /// </summary>
+        /// <param name="name">Название команды.</param>
+        /// <param name="error">Текст ошибки, если удалить не удалось.</param>
+        /// <returns>true, если команда удалена; иначе false.</returns>
         public bool DeleteTeam(string name, out string error) => dataService.DeleteTeam(name, out error);
-/// <summary>
-/// 
-/// </summary>
-/// <param name="teamName"></param>
-/// <param name="stat"></param>
-/// <param name="error"></param>
-/// <returns></returns>
+        /// <summary>
+        /// Добавляет статистику команды по карте или заменяет уже существующую.
+        /// </summary>
+        /// <param name="teamName">Название команды.</param>
+        /// <param name="stat">Статистика по карте.</param>
+        /// <param name="error">Текст ошибки, если сохранить не удалось.</param>
+        /// <returns>true, если статистика сохранена; иначе false.</returns>
         public bool SaveMapStat(string teamName, MapStat stat, out string error) => dataService.SaveMapStat(teamName, stat, out error);
 
         /// <summary>
-        /// УДаляет стату команды по карте
+        /// Удаляет статистику команды по карте.
         /// </summary>
-        /// <param name="teamName">Название команды</param>
-        /// <param name="map">Карта</param>
-        /// <param name="error">Соо об ошибке</param>
-        /// <returns></returns>
+        /// <param name="teamName">Название команды.</param>
+        /// <param name="map">Название карты.</param>
+        /// <param name="error">Текст ошибки, если удалить не удалось.</param>
+        /// <returns>true, если статистика удалена; иначе false.</returns>
         public bool DeleteMapStat(string teamName, string map, out string error) => dataService.DeleteMapStat(teamName, map, out error);
-/// <summary>
-/// 
-/// </summary>
-/// <param name="a"></param>
-/// <param name="b"></param>
-/// <returns></returns>
+        /// <summary>
+        /// Прогнозирует исход матча двух команд.
+        /// </summary>
+        /// <param name="a">Первая команда (может быть null).</param>
+        /// <param name="b">Вторая команда (может быть null).</param>
+        /// <returns>Прогноз: победитель и вероятность победы каждой команды в процентах.</returns>
         public TourMatch PredictMatch(Team? a, Team? b) => tournamentService.PredictMatch(a, b);
-/// <summary>
-/// 
-/// </summary>
-/// <param name="teams8"></param>
-/// <returns></returns>
+        /// <summary>
+        /// Строит прогноз всей турнирной сетки на 8 команд.
+        /// </summary>
+        /// <param name="teams8">Список из 8 команд в порядке сетки: пары берутся подряд (1-2, 3-4 и т.д.).</param>
+        /// <returns>Прогнозы четвертьфиналов, полуфиналов и финала.</returns>
         public TourBracketRes CalculateBracket(List<Team> teams8) => tournamentService.CalculateBracket(teams8);
 
         private static CompareResult Fail(string message)

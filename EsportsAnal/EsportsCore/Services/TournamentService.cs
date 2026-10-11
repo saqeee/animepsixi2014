@@ -43,8 +43,11 @@ namespace EsportsCore.Services
         private const double WinRateScale = 10.0;
 
         /// <summary>
-        /// Прогнозирует матч двух команд по их среднему винрейту
+        /// Прогнозирует матч двух команд по их среднему винрейту.
         /// </summary>
+        /// <param name="a">Первая команда (может быть null).</param>
+        /// <param name="b">Вторая команда (может быть null).</param>
+        /// <returns>Прогноз: победитель и вероятность победы каждой команды в процентах.</returns>
         public TourMatch PredictMatch(Team? a, Team? b)
         {
             if (a == null && b == null) return new TourMatch();
@@ -68,8 +71,10 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Строит прогноз всей сетки
+        /// Строит прогноз всей турнирной сетки.
         /// </summary>
+        /// <param name="teams8">Список из 8 команд в порядке сетки: пары берутся подряд (1-2, 3-4 и т.д.).</param>
+        /// <returns>Прогнозы четвертьфиналов, полуфиналов и финала.</returns>
         public TourBracketRes CalculateBracket(List<Team> teams8)
         {
             var result = new TourBracketRes();

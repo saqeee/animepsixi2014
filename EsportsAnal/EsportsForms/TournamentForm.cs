@@ -8,6 +8,9 @@ using EsportsCore.Services;
 
 namespace EsportsForms
 {
+    /// <summary>
+    /// Главная форма: прогноз турнирной сетки на 8 команд.
+    /// </summary>
     public partial class TournamentForm : Form
     {
         private readonly DataService _dataService;
@@ -16,10 +19,17 @@ namespace EsportsForms
 
         private bool _isUpdating = false;
 
+        /// <summary>
+        /// Создаёт форму со своим новым DataService.
+        /// </summary>
         public TournamentForm() : this(new DataService())
         {
         }
 
+        /// <summary>
+        /// Создаёт форму, которая работает с переданным сервисом данных.
+        /// </summary>
+        /// <param name="dataService">Сервис данных с командами и статистикой.</param>
         public TournamentForm(DataService dataService)
         {
             _dataService = dataService;

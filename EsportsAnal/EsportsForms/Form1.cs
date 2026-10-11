@@ -6,16 +6,26 @@ using EsportsCore.Services;
 
 namespace EsportsForms
 {
+    /// <summary>
+    /// Форма сравнения двух команд по выбранной карте.
+    /// </summary>
     public partial class Form1 : Form
     {
         private readonly DataService _dataService;
 
         private readonly LogicService _comparisonService;
 
+        /// <summary>
+        /// Создаёт форму со своим новым DataService.
+        /// </summary>
         public Form1() : this(new DataService())
         {
         }
 
+        /// <summary>
+        /// Создаёт форму, которая работает с переданным сервисом данных.
+        /// </summary>
+        /// <param name="dataService">Общий сервис данных (чтобы форма видела те же команды, что и главное окно).</param>
         public Form1(DataService dataService)
         {
             _dataService = dataService;

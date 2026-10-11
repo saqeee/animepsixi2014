@@ -38,7 +38,7 @@ namespace DataAccessLayer
 
             foreach (var type in entityTypes)
             {
-                modelBuilder.Entity(type).ToTable(type.Name); //123
+                modelBuilder.Entity(type).ToTable(type.Name);
             }
         }
     }

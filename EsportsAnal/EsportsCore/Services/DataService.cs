@@ -26,7 +26,8 @@ namespace EsportsCore.Services
         private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
 
         /// <summary>
-        /// Создаёт сервис и сразу заполняет его стартовыми данными.
+        /// Создаёт сервис и подключается к БД.
+        /// Если база пустая, заполняет её стартовыми командами и статистикой.
         /// </summary>
         public DataService()
         {
@@ -185,6 +186,7 @@ namespace EsportsCore.Services
         /// <summary>
         /// Возвращает все команды.
         /// </summary>
+        /// <returns>Список команд из БД, в каждой уже подставлена статистика по картам.</returns>
         public List<Team> GetAllTeams()
         {
             // ПР2: читаем из БД; статистику по картам подставляем в каждую команду
@@ -195,8 +197,10 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// Ищет команду по названию.
+        /// Ищет команду по названию (регистр не важен).
         /// </summary>
+        /// <param name="teamName">Название команды.</param>
+        /// <returns>Команда со статистикой или null, если не найдена или название пустое.</returns>
         public Team? GetTeam(string teamName)
         {
             if (string.IsNullOrWhiteSpace(teamName)) return null;
@@ -231,6 +235,10 @@ namespace EsportsCore.Services
         /// <summary>
         /// Добавляет команду.
         /// </summary>
+        /// <param name="name">Название команды.</param>
+        /// <param name="logo">Путь к логотипу (может быть пустым).</param>
+        /// <param name="error">Текст ошибки, если добавить не удалось.</param>
+        /// <returns>true, если команда добавлена; иначе false.</returns>
         public bool AddTeam(string name, string logo, out string error)
         {
             error = string.Empty;
@@ -255,6 +263,11 @@ namespace EsportsCore.Services
         /// <summary>
         /// Меняет название и логотип команды.
         /// </summary>
+        /// <param name="oldName">Текущее название команды.</param>
+        /// <param name="newName">Новое название команды.</param>
+        /// <param name="logo">Новый путь к логотипу.</param>
+        /// <param name="error">Текст ошибки, если сохранить не удалось.</param>
+        /// <returns>true, если изменения сохранены; иначе false.</returns>
         public bool UpdateTeam(string oldName, string newName, string logo, out string error)
         {
             error = string.Empty;
@@ -290,6 +303,10 @@ namespace EsportsCore.Services
         /// <summary>
         /// Добавляет статистику команды по карте или заменяет уже существующую.
         /// </summary>
+        /// <param name="teamName">Название команды.</param>
+        /// <param name="stat">Статистика по карте.</param>
+        /// <param name="error">Текст ошибки, если сохранить не удалось.</param>
+        /// <returns>true, если статистика сохранена; иначе false.</returns>
         public bool SaveMapStat(string teamName, MapStat stat, out string error)
         {
             error = string.Empty;
@@ -332,6 +349,9 @@ namespace EsportsCore.Services
         /// <summary>
         /// Удаляет команду вместе со всей её статистикой.
         /// </summary>
+        /// <param name="name">Название команды.</param>
+        /// <param name="error">Текст ошибки, если удалить не удалось.</param>
+        /// <returns>true, если команда удалена; иначе false.</returns>
         public bool DeleteTeam(string name, out string error)
         {
             error = string.Empty;
@@ -356,6 +376,10 @@ namespace EsportsCore.Services
         /// <summary>
         /// Удаляет статистику команды по карте.
         /// </summary>
+        /// <param name="teamName">Название команды.</param>
+        /// <param name="mapName">Название карты.</param>
+        /// <param name="error">Текст ошибки, если удалить не удалось.</param>
+        /// <returns>true, если статистика удалена; иначе false.</returns>
         public bool DeleteMapStat(string teamName, string mapName, out string error)
         {
             error = string.Empty;

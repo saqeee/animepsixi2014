@@ -1,4 +1,7 @@
-﻿using DataAccessLayer; // ПР2: IDomainObject
+﻿using DataAccessLayer; //
+                       //
+                       //
+                       // IDomainObject
 
 namespace EsportsCore.Models
 {

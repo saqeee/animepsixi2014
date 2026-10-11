@@ -19,7 +19,12 @@ namespace DataAccessLayer
             .Where(p => p.Name != nameof(IDomainObject.Id) && p.CanRead && p.CanWrite && IsSimple(p.PropertyType))
             .ToArray();
 
-        /// <summary>Создаёт репозиторий; если таблицы ещё нет, создаёт её.</summary>
+        /// <summary>
+        /// Создаёт репозиторий и готовит таблицу.
+        /// Выполняет CREATE TABLE IF NOT EXISTS: если таблицы ещё нет, она создаётся
+        /// (Id с автоинкрементом и колонки по свойствам класса), если есть, ничего не меняется.
+        /// Файл БД при первом обращении создаётся автоматически.
+        /// </summary>
         public DapperRepository()
         {
             string columns = string.Join(", ", Columns.Select(c => $"{c.Name} {SqlType(c.PropertyType)} NOT NULL"));
@@ -29,6 +34,13 @@ namespace DataAccessLayer
             db.Execute(sql);
         }
 
+        /// <summary>
+        /// Добавляет новую сущность в таблицу.
+        /// Собирает запрос вида INSERT INTO Таблица (Колонки) VALUES (@Параметры), значения
+        /// берутся из свойств объекта. Затем запрос last_insert_rowid() возвращает Id, который
+        /// выдала БД, и он записывается в entity.Id.
+        /// </summary>
+        /// <param name="entity">Новая сущность, которую нужно сохранить.</param>
         public void Add(T entity)
         {
             string names = string.Join(", ", Columns.Select(c => c.Name));
@@ -39,6 +51,11 @@ namespace DataAccessLayer
             entity.Id = db.ExecuteScalar<int>(sql, entity); // забираем Id, который выдала БД
         }
 
+        /// <summary>
+        /// Удаляет запись с указанным Id (DELETE FROM Таблица WHERE Id = @id).
+        /// Если записи с таким Id нет, запрос ничего не удаляет и ошибки не будет.
+        /// </summary>
+        /// <param name="id">Id записи, которую нужно удалить.</param>
         public void Delete(int id)
         {
             string sql = $"DELETE FROM {Table} WHERE Id = @id";
@@ -47,6 +64,11 @@ namespace DataAccessLayer
             db.Execute(sql, new { id });
         }
 
+        /// <summary>
+        /// Читает все записи таблицы (SELECT * FROM Таблица).
+        /// Dapper превращает каждую строку в объект T, сопоставляя колонки со свойствами по имени.
+        /// </summary>
+        /// <returns>Список всех сущностей таблицы (пустой, если записей нет).</returns>
         public List<T> ReadAll()
         {
             string sql = $"SELECT * FROM {Table}";
@@ -55,6 +77,11 @@ namespace DataAccessLayer
             return db.Query<T>(sql).ToList();
         }
 
+        /// <summary>
+        /// Ищет одну запись по Id (SELECT * FROM Таблица WHERE Id = @id).
+        /// </summary>
+        /// <param name="id">Id нужной записи.</param>
+        /// <returns>Найденная сущность или null, если записи с таким Id нет.</returns>
         public T? ReadById(int id)
         {
             string sql = $"SELECT * FROM {Table} WHERE Id = @id";
@@ -63,6 +90,12 @@ namespace DataAccessLayer
             return db.QuerySingleOrDefault<T>(sql, new { id });
         }
 
+        /// <summary>
+        /// Сохраняет изменения существующей записи.
+        /// Собирает запрос вида UPDATE Таблица SET Колонка = @Колонка, ... WHERE Id = @Id:
+        /// запись определяется по entity.Id, а все колонки перезаписываются значениями из объекта.
+        /// </summary>
+        /// <param name="entity">Сущность с новыми значениями полей и существующим Id.</param>
         public void Update(T entity)
         {
             string set = string.Join(", ", Columns.Select(c => $"{c.Name} = @{c.Name}"));

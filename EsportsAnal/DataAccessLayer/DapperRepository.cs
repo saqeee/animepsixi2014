@@ -29,7 +29,6 @@ namespace DataAccessLayer
             db.Execute(sql);
         }
 
-        /// <inheritdoc/>
         public void Add(T entity)
         {
             string names = string.Join(", ", Columns.Select(c => c.Name));
@@ -40,7 +39,6 @@ namespace DataAccessLayer
             entity.Id = db.ExecuteScalar<int>(sql, entity); // забираем Id, который выдала БД
         }
 
-        /// <inheritdoc/>
         public void Delete(int id)
         {
             string sql = $"DELETE FROM {Table} WHERE Id = @id";
@@ -49,7 +47,6 @@ namespace DataAccessLayer
             db.Execute(sql, new { id });
         }
 
-        /// <inheritdoc/>
         public List<T> ReadAll()
         {
             string sql = $"SELECT * FROM {Table}";
@@ -58,7 +55,6 @@ namespace DataAccessLayer
             return db.Query<T>(sql).ToList();
         }
 
-        /// <inheritdoc/>
         public T? ReadById(int id)
         {
             string sql = $"SELECT * FROM {Table} WHERE Id = @id";
@@ -67,7 +63,6 @@ namespace DataAccessLayer
             return db.QuerySingleOrDefault<T>(sql, new { id });
         }
 
-        /// <inheritdoc/>
         public void Update(T entity)
         {
             string set = string.Join(", ", Columns.Select(c => $"{c.Name} = @{c.Name}"));

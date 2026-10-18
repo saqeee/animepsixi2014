@@ -5,7 +5,7 @@ namespace DataAccessLayer
     /// </summary>
     public interface IDomainObject
     {
-        /// <summary>Первичный ключ. Его присваивает БД при добавлении записи</summary>
+        /// <summary>Первичный ключ</summary>
         int Id { get; set; }
     }
 }

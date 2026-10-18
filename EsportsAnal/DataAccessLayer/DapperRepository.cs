@@ -6,25 +6,24 @@ using Microsoft.Data.Sqlite;
 namespace DataAccessLayer
 {
     /// <summary>
-    /// Сценарий через Dapper (слайды 2, 7, 8, 9 лекции)
-    /// Обычные SQL-запросы, таблица называется как класс, колонки это простые свойства кроме Id
+    /// Dapper
+    /// Обычные SQL запросы таблица называется как класс колонки это простые свойства кроме Id
     /// </summary>
-    /// <typeparam name="T">Тип сущности, например Team или MapStat</typeparam>
+    /// <typeparam name="T">Тип сущности например Team или MapStat</typeparam>
     public class DapperRepository<T> : IRepository<T> where T : IDomainObject, new()
     {
-        // ЛЕКЦИЯ, слайд 2: строка подключения хранится в поле
         private string connectionString;
 
         /// <summary>Имя таблицы</summary>
         private static readonly string Table = typeof(T).Name;
 
-        /// <summary>Свойства, которые хранятся колонками (в лекции колонки перечислены руками, здесь для любого T)</summary>
+        /// <summary>Свойства которые хранятся колонками</summary>
         private static readonly PropertyInfo[] Columns = typeof(T).GetProperties()
             .Where(p => p.Name != nameof(IDomainObject.Id) && p.CanRead && p.CanWrite && IsSimple(p.PropertyType))
             .ToArray();
 
         /// <summary>
-        /// Создаёт репозиторий и, если таблицы ещё нет, создаёт её
+        /// Создает репозиторий и если таблицы ещё нет создает ее
         /// </summary>
         /// <param name="connectionString">Строка подключения к БД</param>
         public DapperRepository(string connectionString)
@@ -35,8 +34,6 @@ namespace DataAccessLayer
             UseScript("CREATE TABLE IF NOT EXISTS " + Table + " (Id INTEGER PRIMARY KEY AUTOINCREMENT, " + columns + ")");
         }
 
-        // ЛЕКЦИЯ, слайд 2: общий метод выполнения скрипта
-        // ОТЛИЧИЕ: необязательный param, чтобы значения шли параметрами, а не склеивались в строку
         private void UseScript(string script, object? param = null)
         {
             if (!string.IsNullOrEmpty(script))
@@ -50,9 +47,9 @@ namespace DataAccessLayer
 
         /// <summary>
         /// Добавляет новую сущность в таблицу
-        /// После вставки забирает Id, который выдала БД, и записывает его в obj.Id
+        /// После вставки забирает Id который выдала БД и записывает его в obj.Id
         /// </summary>
-        /// <param name="obj">Новая сущность, которую нужно сохранить</param>
+        /// <param name="obj">Новая сущность которую нужно сохранить</param>
         public void Create(T obj)
         {
             string names = string.Join(", ", Columns.Select(c => c.Name));
@@ -60,7 +57,6 @@ namespace DataAccessLayer
             string script = "INSERT INTO " + Table + " (" + names + ") VALUES (" + values + ")";
             UseScript(script, obj);
 
-            // ОТЛИЧИЕ: как и EF, отдаём объекту его Id (DataService использует team.Id после Create)
             using (IDbConnection db = new SqliteConnection(connectionString))
             {
                 obj.Id = db.ExecuteScalar<int>("SELECT MAX(Id) FROM " + Table);
@@ -99,7 +95,6 @@ namespace DataAccessLayer
 
         /// <summary>
         /// Сохраняет изменения существующей записи
-        /// Собирает запрос вида UPDATE Таблица SET Колонка = @Колонка, ... WHERE Id = @Id
         /// </summary>
         /// <param name="obj">Сущность с новыми значениями полей и существующим Id</param>
         public void Update(T obj)
@@ -113,7 +108,7 @@ namespace DataAccessLayer
         /// Удаляет запись этой сущности
         /// Если такой записи нет, запрос просто ничего не удалит
         /// </summary>
-        /// <param name="obj">Сущность, которую нужно удалить (запись ищется по obj.Id)</param>
+        /// <param name="obj">Сущность которую нужно удалить</param>
         public void Delete(T obj)
         {
             string script = "DELETE FROM " + Table + " WHERE Id = " + obj.Id;

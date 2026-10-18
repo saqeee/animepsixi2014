@@ -3,18 +3,15 @@ using Microsoft.EntityFrameworkCore;
 namespace DataAccessLayer
 {
     /// <summary>
-    /// Сценарий через Entity Framework (слайды 3 и 11 лекции)
-    /// Все операции идут через один DataContext, который приходит в конструктор
+    /// Все операции идут через один DataContext который приходит в конструктор
     /// </summary>
-    /// <typeparam name="T">Тип сущности, например Team или MapStat</typeparam>
-    // ЛЕКЦИЯ: class добавлен только потому, что DbContext.Set<T>() требует ссылочный тип
+    /// <typeparam name="T">Тип сущности</typeparam>
     public class EntityRepository<T> : IRepository<T> where T : class, IDomainObject, new()
     {
-        // ЛЕКЦИЯ, слайд 3: контекст хранится в поле и приходит через конструктор
         private readonly DataContext _context;
 
         /// <summary>
-        /// Создаёт репозиторий на готовом контексте
+        /// Создает репозиторий на готовом контексте
         /// </summary>
         /// <param name="context">Контекст EF, один можно отдать нескольким репозиториям</param>
         public EntityRepository(DataContext context)
@@ -24,9 +21,8 @@ namespace DataAccessLayer
 
         /// <summary>
         /// Добавляет новую сущность в таблицу и сохраняет изменения
-        /// После сохранения EF сам записывает полученный Id в obj.Id
         /// </summary>
-        /// <param name="obj">Новая сущность, которую нужно сохранить</param>
+        /// <param name="obj">Новая сущность которую нужно сохранить</param>
         public void Create(T obj)
         {
             _context.Set<T>().Add(obj);
@@ -62,16 +58,15 @@ namespace DataAccessLayer
             T? origin = _context.Set<T>().Find(obj.Id);
             if (origin == null) return;
 
-            // слайд 11: origin.Name = obj.Name и т.д., для любого T это делает SetValues
             _context.Entry(origin).CurrentValues.SetValues(obj);
             _context.SaveChanges();
         }
 
         /// <summary>
         /// Удаляет запись этой сущности
-        /// Если такой записи нет, метод ничего не делает
+        /// Если такой записи нет метод ничего не делает
         /// </summary>
-        /// <param name="obj">Сущность, которую нужно удалить (запись ищется по obj.Id)</param>
+        /// <param name="obj">Сущность которую нужно удалить</param>
         public void Delete(T obj)
         {
             T? origin = _context.Set<T>().Find(obj.Id);

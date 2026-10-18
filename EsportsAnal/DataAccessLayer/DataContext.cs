@@ -3,7 +3,7 @@
 namespace DataAccessLayer
 {
     /// <summary>
-    /// Настройки подключения, одна строка на оба сценария (EF и Dapper)
+    /// Настройки подключения
     /// </summary>
     public static class DbSettings
     {
@@ -13,13 +13,11 @@ namespace DataAccessLayer
     }
 
     /// <summary>
-    /// Контекст EF (слайд 10 лекции)
-    /// Сущности регистрируются сами: берутся все классы, реализующие IDomainObject
+    /// Берутся все классы реализующие IDomainObject
     /// </summary>
-    // ЛЕКЦИЯ: класс называется DataContext (было Context)
     public class DataContext : DbContext
     {
-        /// <summary>Создаёт контекст и, если БД или таблиц ещё нет, создаёт их</summary>
+        /// <summary>Создает контекст и если БД или таблиц еще нет создает их</summary>
         public DataContext()
         {
             Database.EnsureCreated();
@@ -31,12 +29,11 @@ namespace DataAccessLayer
             optionsBuilder.UseSqlite(DbSettings.ConnectionString);
         }
 
-        /// <summary>Регистрирует в модели все сущности, реализующие IDomainObject</summary>
+        /// <summary>Регистрирует в модели все сущности реализующие IDomainObject</summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             string dalName = typeof(IDomainObject).Assembly.GetName().Name!;
 
-            // смотрим только сборки, которые подключают DataAccessLayer
             var entityTypes = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => !a.IsDynamic && a.GetReferencedAssemblies().Any(r => r.Name == dalName))
                 .SelectMany(a => a.GetTypes())

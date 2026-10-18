@@ -11,29 +11,24 @@ namespace EsportsCore.Services
     /// </summary>
     public class DataService
     {
-        // ЛЕКЦИЯ, слайд 1: репозитории лежат в полях типа IRepository, создаёт их конструктор ниже
         private readonly IRepository<Team> teams;
         private readonly IRepository<MapStat> stats;
 
         private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
 
         /// <summary>
-        /// Создаёт сервис и подключается к БД
+        /// Создает сервис и подключается к БД
         /// Если база пустая заполняет её стартовыми командами и статистикой
         /// </summary>
         public DataService()
         {
-            // ЛЕКЦИЯ: слой Business Logic сам создаёт репозитории
-            // сценарий 1: EF, один DataContext на оба репозитория
             var context = new DataContext();
             teams = new EntityRepository<Team>(context);
             stats = new EntityRepository<MapStat>(context);
 
-            // сценарий 2: Dapper. Раскомментируй две строки ниже, а три строки выше закомментируй
             // teams = new DapperRepository<Team>(DbSettings.ConnectionString);
             // stats = new DapperRepository<MapStat>(DbSettings.ConnectionString);
 
-            // ЛЕКЦИЯ: ReadAll() теперь IEnumerable, поэтому Any() вместо Count
             if (!teams.ReadAll().Any()) LoadData();
         }
 
@@ -215,7 +210,6 @@ namespace EsportsCore.Services
         /// </summary>
         private static void AttachStats(Team team, IEnumerable<MapStat> allStats)
         {
-            // EF теперь отдаёт те же объекты, что и в прошлый раз, поэтому сначала убираем устаревшую статистику (например удалённую карту)
             team.MapStats.Clear();
 
             foreach (var stat in allStats.Where(s => s.TeamId == team.Id))
@@ -288,7 +282,6 @@ namespace EsportsCore.Services
             }
 
             var existingTeam = GetTeam(newName);
-            // сравниваем по Id
             if (existingTeam != null && existingTeam.Id != team.Id)
             {
                 error = $"Команда {newName} уже существует";
@@ -364,13 +357,12 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            //сначала удаляем статистику команды, потом саму команду
             foreach (var stat in stats.ReadAll().Where(s => s.TeamId == team.Id))
             {
                 stats.Delete(stat);
             }
 
-            teams.Delete(team); // ЛЕКЦИЯ: Delete принимает объект
+            teams.Delete(team);
             return true;
         }
 

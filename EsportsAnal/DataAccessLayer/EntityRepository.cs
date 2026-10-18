@@ -3,50 +3,43 @@ using Microsoft.EntityFrameworkCore;
 namespace DataAccessLayer
 {
     /// <summary>
-    /// Сценарий через EF
+    /// Сценарий через Entity Framework (слайды 3 и 11 лекции)
+    /// Все операции идут через один DataContext, который приходит в конструктор
     /// </summary>
     /// <typeparam name="T">Тип сущности, например Team или MapStat</typeparam>
-    public class EntityRepository<T> : IRepository<T> where T : class, IDomainObject
+    // ЛЕКЦИЯ: class добавлен только потому, что DbContext.Set<T>() требует ссылочный тип
+    public class EntityRepository<T> : IRepository<T> where T : class, IDomainObject, new()
     {
-        /// <summary>Создаёт репозиторий если БД или таблиц ещё нет</summary>
-        public EntityRepository()
-        {
-            using var db = new Context();
-            db.Database.EnsureCreated();
-        }
+        // ЛЕКЦИЯ, слайд 3: контекст хранится в поле и приходит через конструктор
+        private readonly DataContext _context;
+
         /// <summary>
-        /// Добавляет новую сущность в таблицу
+        /// Создаёт репозиторий на готовом контексте
         /// </summary>
-        /// <param name="entity">Новая сущность, которую нужно сохранить</param>
-        public void Add(T entity)
+        /// <param name="context">Контекст EF, один можно отдать нескольким репозиториям</param>
+        public EntityRepository(DataContext context)
         {
-            using var db = new Context();
-            db.Set<T>().Add(entity);
-            db.SaveChanges();
+            _context = context;
         }
 
         /// <summary>
-        /// Удаляет запись с указанным Id
+        /// Добавляет новую сущность в таблицу и сохраняет изменения
+        /// После сохранения EF сам записывает полученный Id в obj.Id
         /// </summary>
-        /// <param name="id">Id записи, которую нужно удалить</param>
-        public void Delete(int id)
+        /// <param name="obj">Новая сущность, которую нужно сохранить</param>
+        public void Create(T obj)
         {
-            using var db = new Context();
-            var entity = db.Set<T>().Find(id);
-            if (entity == null) return;
-
-            db.Set<T>().Remove(entity);
-            db.SaveChanges();
+            _context.Set<T>().Add(obj);
+            _context.SaveChanges();
         }
 
         /// <summary>
         /// Читает все записи таблицы
         /// </summary>
         /// <returns>Список всех сущностей таблицы</returns>
-        public List<T> ReadAll()
+        public IEnumerable<T> ReadAll()
         {
-            using var db = new Context();
-            return db.Set<T>().AsNoTracking().ToList();
+            return new List<T>(_context.Set<T>());
         }
 
         /// <summary>
@@ -56,19 +49,36 @@ namespace DataAccessLayer
         /// <returns>Найденная сущность или null</returns>
         public T? ReadById(int id)
         {
-            using var db = new Context();
-            return db.Set<T>().Find(id);
+            return _context.Set<T>().Find(id);
         }
 
         /// <summary>
         /// Сохраняет изменения существующей записи
+        /// Находит запись в БД по Id и копирует в неё значения из obj
         /// </summary>
-        /// <param name="entity">Сущность с новыми значениями полей и существующим Id</param>
-        public void Update(T entity)
+        /// <param name="obj">Сущность с новыми значениями полей и существующим Id</param>
+        public void Update(T obj)
         {
-            using var db = new Context();
-            db.Set<T>().Update(entity);
-            db.SaveChanges();
+            T? origin = _context.Set<T>().Find(obj.Id);
+            if (origin == null) return;
+
+            // слайд 11: origin.Name = obj.Name и т.д., для любого T это делает SetValues
+            _context.Entry(origin).CurrentValues.SetValues(obj);
+            _context.SaveChanges();
+        }
+
+        /// <summary>
+        /// Удаляет запись этой сущности
+        /// Если такой записи нет, метод ничего не делает
+        /// </summary>
+        /// <param name="obj">Сущность, которую нужно удалить (запись ищется по obj.Id)</param>
+        public void Delete(T obj)
+        {
+            T? origin = _context.Set<T>().Find(obj.Id);
+            if (origin == null) return;
+
+            _context.Set<T>().Remove(origin);
+            _context.SaveChanges();
         }
     }
 }

@@ -1,9 +1,9 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace DataAccessLayer
 {
     /// <summary>
-    /// настройки подключения
+    /// Настройки подключения, одна строка на оба сценария (EF и Dapper)
     /// </summary>
     public static class DbSettings
     {
@@ -13,10 +13,18 @@ namespace DataAccessLayer
     }
 
     /// <summary>
-    /// EF Сам находит все классы, которые реализуют IDomainObject
+    /// Контекст EF (слайд 10 лекции)
+    /// Сущности регистрируются сами: берутся все классы, реализующие IDomainObject
     /// </summary>
-    public class Context : DbContext
+    // ЛЕКЦИЯ: класс называется DataContext (было Context)
+    public class DataContext : DbContext
     {
+        /// <summary>Создаёт контекст и, если БД или таблиц ещё нет, создаёт их</summary>
+        public DataContext()
+        {
+            Database.EnsureCreated();
+        }
+
         /// <summary>Подключает SQLite</summary>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

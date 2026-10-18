@@ -11,11 +11,9 @@ namespace EsportsCore.Services
     /// </summary>
     public class DataService
     {
-        private readonly IRepository<Team> teams = new EntityRepository<Team>();
-        // private readonly IRepository<Team> teams = new DapperRepository<Team>();
-
-        private readonly IRepository<MapStat> stats = new EntityRepository<MapStat>();
-        // private readonly IRepository<MapStat> stats = new DapperRepository<MapStat>();
+        // ЛЕКЦИЯ, слайд 1: репозитории лежат в полях типа IRepository, создаёт их конструктор ниже
+        private readonly IRepository<Team> teams;
+        private readonly IRepository<MapStat> stats;
 
         private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
 
@@ -25,7 +23,18 @@ namespace EsportsCore.Services
         /// </summary>
         public DataService()
         {
-            if (teams.ReadAll().Count == 0) LoadData();
+            // ЛЕКЦИЯ: слой Business Logic сам создаёт репозитории
+            // сценарий 1: EF, один DataContext на оба репозитория
+            var context = new DataContext();
+            teams = new EntityRepository<Team>(context);
+            stats = new EntityRepository<MapStat>(context);
+
+            // сценарий 2: Dapper. Раскомментируй две строки ниже, а три строки выше закомментируй
+            // teams = new DapperRepository<Team>(DbSettings.ConnectionString);
+            // stats = new DapperRepository<MapStat>(DbSettings.ConnectionString);
+
+            // ЛЕКЦИЯ: ReadAll() теперь IEnumerable, поэтому Any() вместо Count
+            if (!teams.ReadAll().Any()) LoadData();
         }
 
         /// <summary>
@@ -165,11 +174,11 @@ namespace EsportsCore.Services
 
             foreach (var team in seed)
             {
-                teams.Add(team);
+                teams.Create(team);
                 foreach (var stat in team.MapStats.Values)
                 {
                     stat.TeamId = team.Id;
-                    stats.Add(stat);
+                    stats.Create(stat);
                 }
             }
         }
@@ -181,7 +190,7 @@ namespace EsportsCore.Services
         public List<Team> GetAllTeams()
         {
             var allStats = stats.ReadAll();
-            var result = teams.ReadAll();
+            var result = teams.ReadAll().ToList(); // ЛЕКЦИЯ: ReadAll() возвращает IEnumerable, а метод отдаёт List
             foreach (var team in result) AttachStats(team, allStats);
             return result;
         }
@@ -204,8 +213,11 @@ namespace EsportsCore.Services
         /// <summary>
         /// кладет в Team.MapStats строки статистики из БД у которых TeamId равен Id команды
         /// </summary>
-        private static void AttachStats(Team team, List<MapStat> allStats)
+        private static void AttachStats(Team team, IEnumerable<MapStat> allStats)
         {
+            // EF теперь отдаёт те же объекты, что и в прошлый раз, поэтому сначала убираем устаревшую статистику (например удалённую карту)
+            team.MapStats.Clear();
+
             foreach (var stat in allStats.Where(s => s.TeamId == team.Id))
             {
                 team.SetMapStat(stat);
@@ -245,7 +257,7 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            teams.Add(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() });
+            teams.Create(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() });
             return true;
         }
 
@@ -324,7 +336,7 @@ namespace EsportsCore.Services
             var existing = team.GetMapStat(stat.MapName);
             if (existing == null)
             {
-                stats.Add(stat);
+                stats.Create(stat);
             }
             else
             {
@@ -355,10 +367,10 @@ namespace EsportsCore.Services
             //сначала удаляем статистику команды, потом саму команду
             foreach (var stat in stats.ReadAll().Where(s => s.TeamId == team.Id))
             {
-                stats.Delete(stat.Id);
+                stats.Delete(stat);
             }
 
-            teams.Delete(team.Id);
+            teams.Delete(team); // ЛЕКЦИЯ: Delete принимает объект
             return true;
         }
 
@@ -387,7 +399,7 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            stats.Delete(stat.Id);
+            stats.Delete(stat);
             return true;
         }
     }

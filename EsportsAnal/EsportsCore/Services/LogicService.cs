@@ -45,7 +45,9 @@ namespace EsportsCore.Services
         /// <summary>
         /// Создает сервис со своими данными
         /// </summary>
-        public LogicService() : this(new DataService()) { }
+        
+        // БЫЛО:
+        //public LogicService() : this(new DataService()) { }
 
         /// <summary>
         /// Создаёт сервис поверх уже существующего DataService

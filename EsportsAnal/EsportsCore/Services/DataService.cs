@@ -19,18 +19,29 @@ namespace EsportsCore.Services
         /// <summary>
         /// Создает сервис и подключается к БД
         /// Если база пустая заполняет её стартовыми командами и статистикой
+        ///     NEW     Репозитории внедряются через конструктор
         /// </summary>
-        public DataService()
+        /// 
+        public DataService(IRepository<Team> teams, IRepository<MapStat> stats)
         {
-            var context = new DataContext();
-            teams = new EntityRepository<Team>(context);
-            stats = new EntityRepository<MapStat>(context);
-
-            // teams = new DapperRepository<Team>(DbSettings.ConnectionString);
-            // stats = new DapperRepository<MapStat>(DbSettings.ConnectionString);
+            // ЛР3: репозитории приходят снаружи (внедряет Ninject), сами больше не создаются
+            this.teams = teams;
+            this.stats = stats;
 
             if (!teams.ReadAll().Any()) LoadData();
         }
+        //БЫЛО:
+        //public DataService()
+        //{
+        //    var context = new DataContext();
+        //    teams = new EntityRepository<Team>(context);
+        //    stats = new EntityRepository<MapStat>(context);
+
+        //    // teams = new DapperRepository<Team>(DbSettings.ConnectionString);
+        //    // stats = new DapperRepository<MapStat>(DbSettings.ConnectionString);
+
+        //    if (!teams.ReadAll().Any()) LoadData();
+        //}
 
         /// <summary>
         /// Заполняет список команд стартовыми данными

@@ -5,10 +5,14 @@ using System.Linq;
 using System.Text;
 using EsportsCore.Models;
 using EsportsCore.Services;
+using EsportsCore;
+using Ninject;
 
 class Program
 {
-    private static readonly LogicService LogicService = new();
+    // ЛР3: бизнес-логику собирает DI-контейнер вместе с репозиторием
+    private static readonly IKernel NinjectKernel = new StandardKernel(new SimpleConfigModule());
+    private static readonly LogicService LogicService = NinjectKernel.Get<LogicService>();
 
     static void Main()
     {

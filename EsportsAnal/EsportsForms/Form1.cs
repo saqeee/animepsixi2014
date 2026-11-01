@@ -11,11 +11,10 @@ namespace EsportsForms
     /// </summary>
     public partial class Form1 : Form
     {
-        // ЛР3: форма знает только LogicService
         private readonly LogicService _logicService;
 
         /// <summary>
-        /// Создаёт форму, которая работает с бизнес-логикой, внедрённой через Ninject
+        /// Создает форму, которая работает с бизнес логикой, внедрённой через Ninject
         /// </summary>
         /// <param name="logicService">Единая точка доступа к бизнес-логике</param>
         public Form1(LogicService logicService)
@@ -25,12 +24,6 @@ namespace EsportsForms
             StyleControls();
             LoadInitialData();
         }
-
-        // БЫЛО:
-        // private readonly DataService _dataService;
-        // private readonly LogicService _comparisonService;
-        // public Form1() : this(new DataService()) { }
-        // public Form1(DataService dataService) { _dataService = dataService; _comparisonService = new LogicService(dataService); ... }
 
         private void StyleControls()
         {

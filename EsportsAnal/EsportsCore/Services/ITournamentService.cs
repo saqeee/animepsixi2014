@@ -1,7 +1,7 @@
 namespace EsportsCore.Services
 {
     /// <summary>
-    /// Контракт расчёта прогнозов матчей и турнирной сетки.
+    /// Контракт расчета прогнозов матчей и турнирной сетки
     /// </summary>
     public interface ITournamentService
     {

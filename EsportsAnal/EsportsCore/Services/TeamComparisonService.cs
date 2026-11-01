@@ -3,7 +3,7 @@
 namespace EsportsCore.Services
 {
     /// <summary>
-    /// Выполняет сравнение команд на основании их статистики по картам.
+    /// Выполняет сравнение команд на основании их статистики по картам
     /// </summary>
     public class TeamComparisonService : ITeamComparisonService
     {

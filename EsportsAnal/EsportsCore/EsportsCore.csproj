@@ -1,17 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <!-- включает проверку: компилятор предупредит о публичном члене без комментария summary -->
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- включает проверку: компилятор предупредит о публичном члене без комментария summary -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <!-- ПР2: подключаем слой доступа к данным -->
-    <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<!-- ПР2: подключаем слой доступа к данным -->
+		<ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
+	</ItemGroup>
 
   <ItemGroup>
     <!-- ЛР3: DI-контейнер Ninject (обычный Ninject, а не Ninject.MVC5: тот только для .NET Framework) -->

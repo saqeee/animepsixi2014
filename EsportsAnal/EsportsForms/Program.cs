@@ -1,4 +1,9 @@
-﻿namespace EsportsForms
+﻿using EsportsCore;
+using EsportsCore.Services;
+using Ninject;
+
+
+namespace EsportsForms
 {
     internal static class Program
     {
@@ -7,7 +12,11 @@
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new TournamentForm());
+
+            IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
+            ninjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
+            LogicService logic = ninjectKernel.Get<LogicService>();
+            Application.Run(new TournamentForm(logic));
         }
     }
 }

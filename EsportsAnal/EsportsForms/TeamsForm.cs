@@ -11,12 +11,12 @@ namespace EsportsForms
 {
 
     /// <summary>
-    /// Форма управления командами (CRUD)
+    /// Форма управления командами 
     /// </summary>
     [DesignerCategory("Code")]
     public class TeamsForm : Form
     {
-        private readonly DataService _dataService;
+        private readonly LogicService _logicService;
 
         private readonly List<MapStat> _shownStats = new List<MapStat>();
 
@@ -42,12 +42,12 @@ namespace EsportsForms
         private readonly Label lblStatus = new Label();
 
         /// <summary>
-        /// Создаёт форму и сразу показывает список команд
+        /// Создает форму и сразу показывает список команд
         /// </summary>
-        /// <param name="dataService">Общий сервис данных, через который форма читает и меняет команды</param>
-        public TeamsForm(DataService dataService)
+        /// <param name="logicService">Единая точка доступа к бизнес логике, через нее форма читает и меняет команды</param>
+        public TeamsForm(LogicService logicService)
         {
-            _dataService = dataService;
+            _logicService = logicService;
             BuildUi();
             RefreshTeams(null);
         }
@@ -63,7 +63,6 @@ namespace EsportsForms
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
 
-            // слева: список команд
             Controls.Add(MakeLabel("Команды", 12, 10));
             StyleInput(listTeams);
             listTeams.BorderStyle = BorderStyle.FixedSingle;
@@ -72,7 +71,6 @@ namespace EsportsForms
             listTeams.SelectedIndexChanged += ListTeams_SelectedIndexChanged;
             Controls.Add(listTeams);
 
-            // справа сверху: данные команды
             Controls.Add(MakeLabel("Название", 230, 10));
             StyleInput(txtName);
             txtName.BorderStyle = BorderStyle.FixedSingle;
@@ -97,7 +95,6 @@ namespace EsportsForms
             Controls.Add(MakeButton("Удалить", 440, 132, 90, Color.FromArgb(243, 139, 168), btnDelete_Click));
             Controls.Add(MakeButton("Очистить", 540, 132, 90, Color.FromArgb(180, 190, 254), btnClear_Click));
 
-            // справа снизу: статистика по картам
             Controls.Add(MakeLabel("Статистика по картам выбранной команды", 230, 182));
             StyleInput(listMaps);
             listMaps.BorderStyle = BorderStyle.FixedSingle;
@@ -114,7 +111,7 @@ namespace EsportsForms
 
             StyleInput(comboMap);
             comboMap.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboMap.Items.AddRange(_dataService.GetMaps().ToArray());
+            comboMap.Items.AddRange(_logicService.GetMaps().ToArray());
             if (comboMap.Items.Count > 0) comboMap.SelectedIndex = 0;
             comboMap.Location = new Point(230, 360);
             comboMap.Size = new Size(100, 23);
@@ -183,7 +180,7 @@ namespace EsportsForms
         {
             listTeams.Items.Clear();
 
-            foreach (var team in _dataService.GetAllTeams())
+            foreach (var team in _logicService.GetAllTeams())
             {
                 listTeams.Items.Add(team.Name);
             }
@@ -195,7 +192,7 @@ namespace EsportsForms
         private Team? GetSelectedTeam()
         {
             string? name = listTeams.SelectedItem as string;
-            return name == null ? null : _dataService.GetTeam(name);
+            return name == null ? null : _logicService.GetTeam(name);
         }
 
         private void ShowSelectedTeam()
@@ -257,13 +254,13 @@ namespace EsportsForms
 
         private void btnAdd_Click(object? sender, EventArgs e)
         {
-            if (!_dataService.AddTeam(txtName.Text, txtLogo.Text, out string error))
+            if (!_logicService.AddTeam(txtName.Text, txtLogo.Text, out string error))
             {
                 ShowStatus(error, true);
                 return;
             }
 
-            string? addedName = _dataService.GetTeam(txtName.Text)?.Name;
+            string? addedName = _logicService.GetTeam(txtName.Text)?.Name;
             RefreshTeams(addedName);
             ShowStatus($"Команда {addedName} добавлена. Теперь можно внести статистику по картам.", false);
         }
@@ -277,13 +274,13 @@ namespace EsportsForms
                 return;
             }
 
-            if (!_dataService.UpdateTeam(team.Name, txtName.Text, txtLogo.Text, out string error))
+            if (!_logicService.UpdateTeam(team.Name, txtName.Text, txtLogo.Text, out string error))
             {
                 ShowStatus(error, true);
                 return;
             }
 
-            string? newName = _dataService.GetTeam(txtName.Text)?.Name;
+            string? newName = _logicService.GetTeam(txtName.Text)?.Name;
             RefreshTeams(newName);
             ShowStatus("Изменения сохранены.", false);
         }
@@ -302,7 +299,7 @@ namespace EsportsForms
             if (answer != DialogResult.Yes) return;
 
             string deletedName = team.Name;
-            if (!_dataService.DeleteTeam(deletedName, out string error))
+            if (!_logicService.DeleteTeam(deletedName, out string error))
             {
                 ShowStatus(error, true);
                 return;
@@ -343,7 +340,7 @@ namespace EsportsForms
                 RoundsLost = (int)numRoundsLost.Value
             };
 
-            if (!_dataService.SaveMapStat(team.Name, stat, out string error))
+            if (!_logicService.SaveMapStat(team.Name, stat, out string error))
             {
                 ShowStatus(error, true);
                 return;
@@ -369,7 +366,7 @@ namespace EsportsForms
                 return;
             }
 
-            if (!_dataService.DeleteMapStat(team.Name, map, out string error))
+            if (!_logicService.DeleteMapStat(team.Name, map, out string error))
             {
                 ShowStatus(error, true);
                 return;

@@ -11,29 +11,26 @@ namespace EsportsForms
     /// </summary>
     public partial class Form1 : Form
     {
-        private readonly DataService _dataService;
-
-        private readonly LogicService _comparisonService;
-
-        /// <summary>
-        /// Создаёт форму со своим новым DataService
-        /// </summary>
-        public Form1() : this(new DataService())
-        {
-        }
+        // ЛР3: форма знает только LogicService
+        private readonly LogicService _logicService;
 
         /// <summary>
-        /// Создаёт форму, которая работает с переданным сервисом данных
+        /// Создаёт форму, которая работает с бизнес-логикой, внедрённой через Ninject
         /// </summary>
-        /// <param name="dataService">Общий сервис данных</param>
-        public Form1(DataService dataService)
+        /// <param name="logicService">Единая точка доступа к бизнес-логике</param>
+        public Form1(LogicService logicService)
         {
-            _dataService = dataService;
-            _comparisonService = new LogicService(dataService);
+            _logicService = logicService;
             InitializeComponent();
             StyleControls();
             LoadInitialData();
         }
+
+        // БЫЛО:
+        // private readonly DataService _dataService;
+        // private readonly LogicService _comparisonService;
+        // public Form1() : this(new DataService()) { }
+        // public Form1(DataService dataService) { _dataService = dataService; _comparisonService = new LogicService(dataService); ... }
 
         private void StyleControls()
         {
@@ -84,13 +81,13 @@ namespace EsportsForms
             comboBoxTeamB.Items.Clear();
             comboBoxMap.Items.Clear();
 
-            foreach (var team in _dataService.GetAllTeams())
+            foreach (var team in _logicService.GetAllTeams())
             {
                 comboBoxTeamA.Items.Add(team.Name);
                 comboBoxTeamB.Items.Add(team.Name);
             }
 
-            foreach (var map in _dataService.GetMaps())
+            foreach (var map in _logicService.GetMaps())
             {
                 comboBoxMap.Items.Add(map);
             }
@@ -130,7 +127,7 @@ namespace EsportsForms
             string? teamName = combo.SelectedItem?.ToString();
             if (teamName == null) return;
 
-            var team = _dataService.GetTeam(teamName);
+            var team = _logicService.GetTeam(teamName);
             if (team == null) return;
 
             Image? oldImage = pic.Image;
@@ -206,7 +203,7 @@ namespace EsportsForms
                 return;
             }
 
-            var result = _comparisonService.Compare(teamA, teamB, map);
+            var result = _logicService.Compare(teamA, teamB, map);
 
             if (!result.Success)
             {

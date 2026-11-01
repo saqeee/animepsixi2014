@@ -35,7 +35,7 @@ namespace EsportsCore.Services
     /// <summary>
     /// Считает прогнозы матчей и турнирной сетки
     /// </summary>
-    public class TournamentService
+    public class TournamentService : ITournamentService
     {
         private const double WinRateScale = 10.0;
 

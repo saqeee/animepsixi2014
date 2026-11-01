@@ -5,14 +5,19 @@ using System.Linq;
 using System.Text;
 using EsportsCore.Models;
 using EsportsCore.Services;
+using EsportsCore;
+using Ninject;
 
 class Program
 {
-    private static readonly LogicService LogicService = new();
+    private static readonly IKernel NinjectKernel = new StandardKernel(new SimpleConfigModule());
+    private static LogicService LogicService = null!;
 
     static void Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
+        NinjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
+        LogicService = NinjectKernel.Get<LogicService>();
 
         while (true)
         {

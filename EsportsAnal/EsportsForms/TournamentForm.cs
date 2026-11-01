@@ -13,28 +13,27 @@ namespace EsportsForms
     /// </summary>
     public partial class TournamentForm : Form
     {
-        private readonly DataService _dataService;
-
-        private readonly TournamentService _tourService = new TournamentService();
+        // ЛР3: форма знает только LogicService, DataService и TournamentService ей больше не нужны
+        private readonly LogicService _logicService;
 
         private bool _isUpdating = false;
 
         /// <summary>
-        /// Создаёт форму со своим новым DataService
+        /// Создаёт форму, которая работает с бизнес-логикой, внедрённой через Ninject
         /// </summary>
-        public TournamentForm() : this(new DataService())
+        /// <param name="logicService">Единая точка доступа к бизнес-логике</param>
+        public TournamentForm(LogicService logicService)
         {
-        }
-
-        /// <summary>
-        /// Создаёт форму, которая работает с переданным сервисом данных
-        /// </summary>
-        /// <param name="dataService">Сервис данных с командами и статистикой</param>
-        public TournamentForm(DataService dataService)
-        {
-            _dataService = dataService;
+            _logicService = logicService;
             InitializeComponent();
         }
+
+        // БЫЛО:
+        // private readonly DataService _dataService;
+        // private readonly TournamentService _tourService = new TournamentService();
+        // public TournamentForm() : this(new DataService()) { }
+        // public TournamentForm(DataService dataService) { _dataService = dataService; InitializeComponent(); }
+
         private void TournamentForm_Load(object? sender, EventArgs e)
         {
             InitInitialTeams();
@@ -46,7 +45,7 @@ namespace EsportsForms
         /// </summary>
         private void InitInitialTeams()
         {
-            string[] teamNames = _dataService.GetAllTeams().Select(t => t.Name).ToArray();
+            string[] teamNames = _logicService.GetAllTeams().Select(t => t.Name).ToArray();
 
             ComboBox[] qfBoxes = new ComboBox[] {
                 qf1_teamA, qf1_teamB, qf2_teamA, qf2_teamB,
@@ -85,10 +84,10 @@ namespace EsportsForms
                 return null;
             }
 
-            Team? teamA = _dataService.GetTeam(nameA);
-            Team? teamB = _dataService.GetTeam(nameB);
+            Team? teamA = _logicService.GetTeam(nameA);
+            Team? teamB = _logicService.GetTeam(nameB);
 
-            TourMatch match = _tourService.PredictMatch(teamA, teamB);
+            TourMatch match = _logicService.PredictMatch(teamA, teamB);
 
             lblA.Text = $"{match.ProbabilityA:F0}%";
             lblB.Text = $"{match.ProbabilityB:F0}%";
@@ -171,13 +170,13 @@ namespace EsportsForms
 
         private void btnExtraCalculate_Click(object? sender, EventArgs e)
         {
-            using var detailForm = new Form1(_dataService);
+            using var detailForm = new Form1(_logicService);
             detailForm.ShowDialog();
         }
 
         private void btnTeams_Click(object? sender, EventArgs e)
         {
-            using var teamsForm = new TeamsForm(_dataService);
+            using var teamsForm = new TeamsForm(_logicService);
             teamsForm.ShowDialog();
 
             InitInitialTeams();

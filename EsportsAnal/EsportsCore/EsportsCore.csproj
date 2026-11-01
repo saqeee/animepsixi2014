@@ -14,6 +14,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ЛР3: DI-контейнер Ninject (обычный Ninject, а не Ninject.MVC5: тот только для .NET Framework) -->
+    <PackageReference Include="Ninject" Version="3.3.6" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- все логотипы копируются рядом с программой, новые png подхватятся сами -->
     <None Update="Services\logo\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

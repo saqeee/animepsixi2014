@@ -1,7 +1,7 @@
 namespace DataAccessLayer
 {
     /// <summary>
-    ///любая сущность, которую можно хранить в БД. Модели реализуют этот интерфейс
+    ///любая сущность, которую можно хранить в БД
     /// </summary>
     public interface IDomainObject
     {

@@ -1,9 +1,11 @@
 using System.Data;
 using System.Reflection;
 using Dapper;
+using EsportsCore.Abstractions;
 
 namespace DataAccessLayer
 {
+    /// <summary>Репозиторий на Dapper для таблицы сущности</summary>
     public class DapperRepository<T> : IRepository<T> where T : IDomainObject, new()
     {
         private readonly IDbConnection connection;
@@ -15,6 +17,9 @@ namespace DataAccessLayer
             .Where(p => p.Name != nameof(IDomainObject.Id) && p.CanRead && p.CanWrite && IsSimple(p.PropertyType))
             .ToArray();
 
+        /// <summary>Создает репозиторий и таблицу, если ее еще нет</summary>
+        /// <param name="connection">Открытое соединение с БД</param>
+        /// <param name="getTransaction">Функция, возвращающая текущую транзакцию или null</param>
         public DapperRepository(IDbConnection connection, Func<IDbTransaction?> getTransaction)
         {
             this.connection = connection;
@@ -24,6 +29,8 @@ namespace DataAccessLayer
             connection.Execute("CREATE TABLE IF NOT EXISTS " + Table + " (Id INTEGER PRIMARY KEY AUTOINCREMENT, " + columns + ")");
         }
 
+        /// <summary>Добавляет запись и записывает ей Id</summary>
+        /// <param name="obj">Сущность для вставки</param>
         public void Create(T obj)
         {
             string names = string.Join(", ", Columns.Select(c => c.Name));
@@ -35,11 +42,16 @@ namespace DataAccessLayer
             obj.Id = connection.ExecuteScalar<int>("SELECT last_insert_rowid()", transaction: transaction);
         }
 
+        /// <summary>Читает все записи</summary>
+        /// <returns>Список сущностей</returns>
         public IEnumerable<T> ReadAll()
         {
             return connection.Query<T>("SELECT * FROM " + Table, transaction: getTransaction()).ToList();
         }
 
+        /// <summary>Ищет запись по Id</summary>
+        /// <param name="id">Id записи</param>
+        /// <returns>Сущность или null, если запись не найдена</returns>
         public T? ReadById(int id)
         {
             return connection.Query<T>(
@@ -49,6 +61,8 @@ namespace DataAccessLayer
             ).FirstOrDefault();
         }
 
+        /// <summary>Обновляет запись по Id</summary>
+        /// <param name="obj">Сущность с новыми значениями</param>
         public void Update(T obj)
         {
             string set = string.Join(", ", Columns.Select(c => c.Name + " = @" + c.Name));
@@ -56,6 +70,8 @@ namespace DataAccessLayer
             connection.Execute(script, obj, transaction: getTransaction());
         }
 
+        /// <summary>Удаляет запись по Id</summary>
+        /// <param name="obj">Сущность, которую надо удалить</param>
         public void Delete(T obj)
         {
             connection.Execute(

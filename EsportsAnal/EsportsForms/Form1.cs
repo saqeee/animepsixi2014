@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -11,15 +11,18 @@ namespace EsportsForms
     /// </summary>
     public partial class Form1 : Form
     {
-        private readonly ILogicService _logicService;
+        private readonly ITeamQueryService _teamQuery;
+        private readonly ITeamComparisonService _comparison;
 
         /// <summary>
-        /// Создает форму, которая работает с бизнес логикой, внедрённой через Ninject
+        /// Создает форму сравнения, получая только нужные ей сервисы
         /// </summary>
-        /// <param name="logicService">Единая точка доступа к бизнес-логике</param>
-        public Form1(ILogicService logicService)
+        /// <param name="teamQuery">Чтение команд и списка карт</param>
+        /// <param name="comparison">Сравнение двух команд на выбранной карте</param>
+        public Form1(ITeamQueryService teamQuery, ITeamComparisonService comparison)
         {
-            _logicService = logicService;
+            _teamQuery = teamQuery;
+            _comparison = comparison;
             InitializeComponent();
             StyleControls();
             LoadInitialData();
@@ -74,13 +77,13 @@ namespace EsportsForms
             comboBoxTeamB.Items.Clear();
             comboBoxMap.Items.Clear();
 
-            foreach (var team in _logicService.GetAllTeams())
+            foreach (var team in _teamQuery.GetAllTeams())
             {
                 comboBoxTeamA.Items.Add(team.Name);
                 comboBoxTeamB.Items.Add(team.Name);
             }
 
-            foreach (var map in _logicService.GetMaps())
+            foreach (var map in _teamQuery.GetMaps())
             {
                 comboBoxMap.Items.Add(map);
             }
@@ -120,7 +123,7 @@ namespace EsportsForms
             string? teamName = combo.SelectedItem?.ToString();
             if (teamName == null) return;
 
-            var team = _logicService.GetTeam(teamName);
+            var team = _teamQuery.GetTeam(teamName);
             if (team == null) return;
 
             Image? oldImage = pic.Image;
@@ -196,9 +199,9 @@ namespace EsportsForms
                 return;
             }
 
-            var result = _logicService.Compare(teamA, teamB, map);
+            var result = _comparison.Compare(teamA, teamB, map);
 
-            if (!result.Success)
+            if (!result.Success || result.StatA == null || result.StatB == null)
             {
                 lblResult.Text = result.Message;
                 lblResult.ForeColor = Color.OrangeRed;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -16,7 +16,8 @@ namespace EsportsForms
     [DesignerCategory("Code")]
     public class TeamsForm : Form
     {
-        private readonly ILogicService _logicService;
+        private readonly ITeamQueryService _teamQuery;
+        private readonly ITeamEditorService _teamEditor;
 
         private readonly List<MapStat> _shownStats = new List<MapStat>();
 
@@ -44,10 +45,12 @@ namespace EsportsForms
         /// <summary>
         /// Создает форму и сразу показывает список команд
         /// </summary>
-        /// <param name="logicService">Единая точка доступа к бизнес логике, через нее форма читает и меняет команды</param>
-        public TeamsForm(ILogicService logicService)
+        /// <param name="teamQuery">Чтение команд и карт</param>
+        /// <param name="teamEditor">Добавление, изменение и удаление команд и статистики</param>
+        public TeamsForm(ITeamQueryService teamQuery, ITeamEditorService teamEditor)
         {
-            _logicService = logicService;
+            _teamQuery = teamQuery;
+            _teamEditor = teamEditor;
             BuildUi();
             RefreshTeams(null);
         }
@@ -111,7 +114,7 @@ namespace EsportsForms
 
             StyleInput(comboMap);
             comboMap.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboMap.Items.AddRange(_logicService.GetMaps().ToArray());
+            comboMap.Items.AddRange(_teamQuery.GetMaps().ToArray());
             if (comboMap.Items.Count > 0) comboMap.SelectedIndex = 0;
             comboMap.Location = new Point(230, 360);
             comboMap.Size = new Size(100, 23);
@@ -180,7 +183,7 @@ namespace EsportsForms
         {
             listTeams.Items.Clear();
 
-            foreach (var team in _logicService.GetAllTeams())
+            foreach (var team in _teamQuery.GetAllTeams())
             {
                 listTeams.Items.Add(team.Name);
             }
@@ -192,7 +195,7 @@ namespace EsportsForms
         private Team? GetSelectedTeam()
         {
             string? name = listTeams.SelectedItem as string;
-            return name == null ? null : _logicService.GetTeam(name);
+            return name == null ? null : _teamQuery.GetTeam(name);
         }
 
         private void ShowSelectedTeam()
@@ -254,13 +257,13 @@ namespace EsportsForms
 
         private void btnAdd_Click(object? sender, EventArgs e)
         {
-            if (!_logicService.AddTeam(txtName.Text, txtLogo.Text, out string error))
+            if (!_teamEditor.AddTeam(txtName.Text, txtLogo.Text, out string error))
             {
                 ShowStatus(error, true);
                 return;
             }
 
-            string? addedName = _logicService.GetTeam(txtName.Text)?.Name;
+            string? addedName = _teamQuery.GetTeam(txtName.Text)?.Name;
             RefreshTeams(addedName);
             ShowStatus($"Команда {addedName} добавлена. Теперь можно внести статистику по картам.", false);
         }
@@ -274,13 +277,13 @@ namespace EsportsForms
                 return;
             }
 
-            if (!_logicService.UpdateTeam(team.Name, txtName.Text, txtLogo.Text, out string error))
+            if (!_teamEditor.UpdateTeam(team.Name, txtName.Text, txtLogo.Text, out string error))
             {
                 ShowStatus(error, true);
                 return;
             }
 
-            string? newName = _logicService.GetTeam(txtName.Text)?.Name;
+            string? newName = _teamQuery.GetTeam(txtName.Text)?.Name;
             RefreshTeams(newName);
             ShowStatus("Изменения сохранены.", false);
         }
@@ -299,7 +302,7 @@ namespace EsportsForms
             if (answer != DialogResult.Yes) return;
 
             string deletedName = team.Name;
-            if (!_logicService.DeleteTeam(deletedName, out string error))
+            if (!_teamEditor.DeleteTeam(deletedName, out string error))
             {
                 ShowStatus(error, true);
                 return;
@@ -340,7 +343,7 @@ namespace EsportsForms
                 RoundsLost = (int)numRoundsLost.Value
             };
 
-            if (!_logicService.SaveMapStat(team.Name, stat, out string error))
+            if (!_teamEditor.SaveMapStat(team.Name, stat, out string error))
             {
                 ShowStatus(error, true);
                 return;
@@ -366,7 +369,7 @@ namespace EsportsForms
                 return;
             }
 
-            if (!_logicService.DeleteMapStat(team.Name, map, out string error))
+            if (!_teamEditor.DeleteMapStat(team.Name, map, out string error))
             {
                 ShowStatus(error, true);
                 return;

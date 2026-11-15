@@ -1,3 +1,4 @@
+using EsportsCore.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataAccessLayer
@@ -20,13 +21,12 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Добавляет новую сущность в таблицу и сохраняет изменения
+        /// Добавляет сущность в контекст, сохраняет UoW
         /// </summary>
         /// <param name="obj">Новая сущность которую нужно сохранить</param>
         public void Create(T obj)
         {
             _context.Set<T>().Add(obj);
-            _context.SaveChanges();
         }
 
         /// <summary>
@@ -59,7 +59,6 @@ namespace DataAccessLayer
             if (origin == null) return;
 
             _context.Entry(origin).CurrentValues.SetValues(obj);
-            _context.SaveChanges();
         }
 
         /// <summary>
@@ -73,7 +72,6 @@ namespace DataAccessLayer
             if (origin == null) return;
 
             _context.Set<T>().Remove(origin);
-            _context.SaveChanges();
         }
     }
 }

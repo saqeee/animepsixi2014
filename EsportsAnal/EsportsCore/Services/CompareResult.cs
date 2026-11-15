@@ -13,17 +13,17 @@ namespace EsportsCore.Services
         /// <summary>Текст результата или причина ошибки</summary>
         public string Message { get; set; } = string.Empty;
 
-        /// <summary>Первая команда</summary>
-        public Team TeamA { get; set; } = null!;
+        /// <summary>Первая команда, заполняется только при успешном сравнении</summary>
+        public Team? TeamA { get; set; }
 
-        /// <summary>Вторая команд</summary>
-        public Team TeamB { get; set; } = null!;
+        /// <summary>Вторая команда, заполняется только при успешном сравнении</summary>
+        public Team? TeamB { get; set; }
 
-        /// <summary>Статистика первой команды на карте</summary>
-        public MapStat StatA { get; set; } = null!;
+        /// <summary>Статистика первой команды на карте, заполняется только при успешном сравнении</summary>
+        public MapStat? StatA { get; set; }
 
-        /// <summary>Статистика второй команды на карте</summary>
-        public MapStat StatB { get; set; } = null!;
+        /// <summary>Статистика второй команды на карте, заполняется только при успешном сравнении</summary>
+        public MapStat? StatB { get; set; }
 
         /// <summary>Название победителя</summary>
         public string WinnerName { get; set; } = string.Empty;

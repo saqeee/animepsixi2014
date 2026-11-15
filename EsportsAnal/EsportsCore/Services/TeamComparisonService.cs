@@ -1,4 +1,4 @@
-﻿using EsportsCore.Models;
+using EsportsCore.Models;
 
 namespace EsportsCore.Services
 {
@@ -7,12 +7,10 @@ namespace EsportsCore.Services
     /// </summary>
     public class TeamComparisonService : ITeamComparisonService
     {
-        private readonly IDataService dataService;
+        private readonly ITeamQueryService dataService;
 
-        /// <summary>
-        /// Создает сервис сравнения, используя сервис получения данных о командах
-        /// </summary>
-        public TeamComparisonService(IDataService dataService)
+        /// <summary>Создает сервис сравнения - нужен только сервис чтения команд</summary>
+        public TeamComparisonService(ITeamQueryService dataService)
         {
             this.dataService = dataService;
         }

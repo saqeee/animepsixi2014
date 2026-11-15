@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using DataAccessLayer;
+using EsportsCore.Abstractions;
 using EsportsCore.Models;
 
 namespace EsportsCore.Services
@@ -187,7 +187,7 @@ namespace EsportsCore.Services
             }
             catch
             {
-                unitOfWork.Rollback();
+                if (unitOfWork.IsInTransaction) unitOfWork.Rollback();
                 throw;
             }
         }

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using EsportsCore.Abstractions;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataAccessLayer
 {
@@ -29,13 +30,13 @@ namespace DataAccessLayer
             optionsBuilder.UseSqlite(DbSettings.ConnectionString);
         }
 
-        /// <summary>Регистрирует в модели все сущности реализующие IDomainObject</summary>
+        /// <summary>Добавляет в модель все сущности с IDomainObject</summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            string dalName = typeof(IDomainObject).Assembly.GetName().Name!;
+            string coreName = typeof(IDomainObject).Assembly.GetName().Name!;
 
             var entityTypes = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => !a.IsDynamic && a.GetReferencedAssemblies().Any(r => r.Name == dalName))
+                .Where(a => !a.IsDynamic && a.GetReferencedAssemblies().Any(r => r.Name == coreName))
                 .SelectMany(a => a.GetTypes())
                 .Where(t => t.IsClass && !t.IsAbstract && typeof(IDomainObject).IsAssignableFrom(t));
 

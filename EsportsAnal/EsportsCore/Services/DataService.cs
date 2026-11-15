@@ -1,24 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+using EsportsCore.Abstractions;
 using EsportsCore.Models;
-using DataAccessLayer;
 
 namespace EsportsCore.Services
 {
-    /// <summary>
-    /// CRUD над командами и их статистикой по картам
-    /// </summary>
-    public class DataService : IDataService
+    /// <summary>CRUD над командами и статистикой по картам</summary>
+    public class DataService : ITeamQueryService, ITeamEditorService
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Team> teams;
         private readonly IRepository<MapStat> stats;
 
-        private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
-
         /// <summary>
-        /// Создает сервис и получает необходимые репозитории из Unit of Work.
+        /// Создает сервис и получает необходимые репозитории из Unit of Work
         /// </summary>
         /// <param name="unitOfWork">Единица работы, предоставляющая общие репозитории.</param>
         public DataService(IUnitOfWork unitOfWork)
@@ -31,11 +24,11 @@ namespace EsportsCore.Services
         /// <summary>
         /// Возвращает все команды
         /// </summary>
-        /// <returns>Список команд из БД в каждой уже подставлена статистика по картам</returns>
+        /// <returns>Список команд из БД, в каждой уже подставлена статистика по картам</returns>
         public List<Team> GetAllTeams()
         {
             var allStats = stats.ReadAll();
-            var result = teams.ReadAll().ToList(); // ЛЕКЦИЯ: ReadAll() возвращает IEnumerable, а метод отдаёт List
+            var result = teams.ReadAll().ToList();
             foreach (var team in result) AttachStats(team, allStats);
             return result;
         }
@@ -44,7 +37,7 @@ namespace EsportsCore.Services
         /// Ищет команду по названию
         /// </summary>
         /// <param name="teamName">Название команды</param>
-        /// <returns>Команда со статистикой или null если не найдена или название пустое</returns>
+        /// <returns>Команда со статистикой или null, если не найдена или название пустое</returns>
         public Team? GetTeam(string teamName)
         {
             if (string.IsNullOrWhiteSpace(teamName)) return null;
@@ -56,7 +49,7 @@ namespace EsportsCore.Services
         }
 
         /// <summary>
-        /// кладет в Team.MapStats строки статистики из БД у которых TeamId равен Id команды
+        /// кладет в Team.MapStats строки статистики из БД, у которых TeamId равен Id команды
         /// </summary>
         private static void AttachStats(Team team, IEnumerable<MapStat> allStats)
         {
@@ -74,7 +67,7 @@ namespace EsportsCore.Services
         /// <returns>Список названий карт</returns>
         public List<string> GetMaps()
         {
-            return new List<string>(Maps);
+            return MapCatalog.ToList();
         }
 
         /// <summary>
@@ -82,16 +75,14 @@ namespace EsportsCore.Services
         /// </summary>
         /// <param name="name">Название команды</param>
         /// <param name="logo">Путь к логотипу</param>
-        /// <param name="error">Текст ошибки если добавить не удалось</param>
-        /// <returns>true если команда добавлена иначе false</returns>
+        /// <param name="error">Текст ошибки, если добавить не удалось</param>
+        /// <returns>true, если команда добавлена, иначе false</returns>
         public bool AddTeam(string name, string logo, out string error)
         {
             error = string.Empty;
-            name = (name ?? string.Empty).Trim();
 
-            if (string.IsNullOrEmpty(name))
+            if (!TeamValidator.TryNormalizeName(name, out name, out error))
             {
-                error = "Название команды не может быть пустым";
                 return false;
             }
 
@@ -112,12 +103,11 @@ namespace EsportsCore.Services
         /// <param name="oldName">Текущее название команды</param>
         /// <param name="newName">Новое название команды</param>
         /// <param name="logo">Новый путь к логотипу</param>
-        /// <param name="error">Текст ошибки если сохранить не удалось</param>
-        /// <returns>true если изменения сохранены иначе false.</returns>
+        /// <param name="error">Текст ошибки, если сохранить не удалось</param>
+        /// <returns>true, если изменения сохранены, иначе false</returns>
         public bool UpdateTeam(string oldName, string newName, string logo, out string error)
         {
             error = string.Empty;
-            newName = (newName ?? string.Empty).Trim();
 
             var team = GetTeam(oldName);
             if (team == null)
@@ -126,9 +116,8 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            if (string.IsNullOrEmpty(newName))
+            if (!TeamValidator.TryNormalizeName(newName, out newName, out error))
             {
-                error = "Название команды не может быть пустым";
                 return false;
             }
 
@@ -150,8 +139,8 @@ namespace EsportsCore.Services
         /// </summary>
         /// <param name="teamName">Название команды</param>
         /// <param name="stat">Статистика по карте</param>
-        /// <param name="error">Текст ошибки если сохранить не удалось</param>
-        /// <returns>true если статистика сохранена иначе false.</returns>
+        /// <param name="error">Текст ошибки, если сохранить не удалось</param>
+        /// <returns>true, если статистика сохранена, иначе false</returns>
         public bool SaveMapStat(string teamName, MapStat stat, out string error)
         {
             error = string.Empty;
@@ -163,19 +152,12 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            if (stat.WinRate < 0 || stat.WinRate > 100)
+            if (!TeamValidator.TryValidateStat(stat, out error))
             {
-                error = "WR должен быть от 0 до 100";
                 return false;
             }
 
-            if (stat.MatchesPlayed < 0 || stat.RoundsWon < 0 || stat.RoundsLost < 0)
-            {
-                error = "Количество матчей и раундов не может быть отрицательным";
-                return false;
-            }
-
-            // если статистика по этой карте уже есть обновляем ту же запись иначе добавляем новую
+            // если статистика по этой карте уже есть, обновляем ту же запись, иначе добавляем новую
             stat.TeamId = team.Id;
             var existing = team.GetMapStat(stat.MapName);
             ExecuteInTransaction(() =>
@@ -197,8 +179,8 @@ namespace EsportsCore.Services
         /// Удаляет команду вместе со всей её статистикой
         /// </summary>
         /// <param name="name">Название команды</param>
-        /// <param name="error">Текст ошибки если удалить не удалось</param>
-        /// <returns>true если команда удалена иначе false</returns>
+        /// <param name="error">Текст ошибки, если удалить не удалось</param>
+        /// <returns>true, если команда удалена, иначе false</returns>
         public bool DeleteTeam(string name, out string error)
         {
             error = string.Empty;
@@ -228,8 +210,8 @@ namespace EsportsCore.Services
         /// </summary>
         /// <param name="teamName">Название команды</param>
         /// <param name="mapName">Название карты</param>
-        /// <param name="error">Текст ошибки если удалить не удалось</param>
-        /// <returns>true если статистика удалена иначе false.</returns>
+        /// <param name="error">Текст ошибки, если удалить не удалось</param>
+        /// <returns>true, если статистика удалена, иначе false</returns>
         public bool DeleteMapStat(string teamName, string mapName, out string error)
         {
             error = string.Empty;
@@ -266,7 +248,8 @@ namespace EsportsCore.Services
             }
             catch
             {
-                unitOfWork.Rollback();
+                // Commit мог закрыть транзакцию сам, тогда откатывать уже нечего
+                if (unitOfWork.IsInTransaction) unitOfWork.Rollback();
                 throw;
             }
         }

@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using DataAccessLayer;
+using EsportsCore.Abstractions;
 using EsportsCore.Models;
 using EsportsCore.Services;
 using EsportsCore;
@@ -10,14 +12,21 @@ using Ninject;
 
 class Program
 {
-    private static ILogicService logicService = null!;
+    private static ITeamQueryService teamQuery = null!;
+    private static ITeamEditorService teamEditor = null!;
+    private static ITeamComparisonService comparison = null!;
+    private static ITournamentService tournament = null!;
 
     static void Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
-        using IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
+        using IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule(DataAccessFactory.CreateUnitOfWork));
         ninjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
-        logicService = ninjectKernel.Get<ILogicService>();
+
+        teamQuery = ninjectKernel.Get<ITeamQueryService>();
+        teamEditor = ninjectKernel.Get<ITeamEditorService>();
+        comparison = ninjectKernel.Get<ITeamComparisonService>();
+        tournament = ninjectKernel.Get<ITournamentService>();
 
         while (true)
         {
@@ -100,7 +109,7 @@ class Program
 
     private static void ShowTournamentBracket()
     {
-        var teams = logicService.GetAllTeams();
+        var teams = teamQuery.GetAllTeams();
 
         if (teams.Count < 8)
         {
@@ -108,7 +117,7 @@ class Program
             return;
         }
 
-        var bracket = logicService.CalculateBracket(teams.Take(8).ToList());
+        var bracket = tournament.CalculateBracket(teams.Take(8).ToList());
 
         PrintColor("--- 1/4 ФИНАЛА ---", ConsoleColor.DarkYellow);
         bracket.QuarterFinals.ForEach(PrintMatch);
@@ -134,7 +143,7 @@ class Program
 
     private static void CompareTwoTeams()
     {
-        Console.WriteLine("Доступные команды: " + string.Join(", ", logicService.GetAllTeams().Select(t => t.Name)));
+        Console.WriteLine("Доступные команды: " + string.Join(", ", teamQuery.GetAllTeams().Select(t => t.Name)));
 
         Console.Write("Команда A: ");
         string teamA = ReadLine();
@@ -148,26 +157,30 @@ class Program
             return;
         }
 
-        Console.WriteLine("Доступные карты: " + string.Join(", ", logicService.GetMaps()));
+        Console.WriteLine("Доступные карты: " + string.Join(", ", teamQuery.GetMaps()));
         Console.Write("Карта: ");
         string map = ReadLine();
 
-        var result = logicService.Compare(teamA, teamB, map);
+        var result = comparison.Compare(teamA, teamB, map);
 
         Console.WriteLine($"\n{result.Message}");
 
-        if (result.Success)
+        if (!result.Success || result.TeamA == null || result.TeamB == null
+            || result.StatA == null || result.StatB == null)
         {
-            Console.WriteLine($"  {result.TeamA.Name}: {result.StatA.WinRate}% ({result.StatA.MatchesPlayed} матчей, {result.StatA.RoundsWon}-{result.StatA.RoundsLost})");
-            Console.WriteLine($"  {result.TeamB.Name}: {result.StatB.WinRate}% ({result.StatB.MatchesPlayed} матчей, {result.StatB.RoundsWon}-{result.StatB.RoundsLost})");
+            Console.WriteLine();
+            return;
         }
+
+        Console.WriteLine($"  {result.TeamA.Name}: {result.StatA.WinRate}% ({result.StatA.MatchesPlayed} матчей, {result.StatA.RoundsWon}-{result.StatA.RoundsLost})");
+        Console.WriteLine($"  {result.TeamB.Name}: {result.StatB.WinRate}% ({result.StatB.MatchesPlayed} матчей, {result.StatB.RoundsWon}-{result.StatB.RoundsLost})");
 
         Console.WriteLine();
     }
 
     private static void ShowTeams()
     {
-        var teams = logicService.GetAllTeams();
+        var teams = teamQuery.GetAllTeams();
 
         if (teams.Count == 0)
         {
@@ -191,7 +204,7 @@ class Program
             return;
         }
 
-        var team = logicService.GetTeam(name);
+        var team = teamQuery.GetTeam(name);
         if (team == null)
         {
             PrintColor("Команда не найдена.\n", ConsoleColor.Yellow);
@@ -229,14 +242,14 @@ class Program
         Console.Write("Путь к логотипу (Enter - без логотипа): ");
         string logo = ReadLine();
 
-        bool ok = logicService.AddTeam(name, logo, out string error);
+        bool ok = teamEditor.AddTeam(name, logo, out string error);
         PrintResult(ok, error, "Команда добавлена. Статистику по картам можно добавить через пункт 5.");
     }
 
     private static void EditTeam()
     {
         Console.Write("Название команды для изменения: ");
-        var team = logicService.GetTeam(ReadLine());
+        var team = teamQuery.GetTeam(ReadLine());
 
         if (team == null)
         {
@@ -268,13 +281,13 @@ class Program
         string newLogo = ReadLine();
         if (string.IsNullOrWhiteSpace(newLogo)) newLogo = team.Logo;
 
-        bool ok = logicService.UpdateTeam(team.Name, newName, newLogo, out string error);
+        bool ok = teamEditor.UpdateTeam(team.Name, newName, newLogo, out string error);
         PrintResult(ok, error, "Команда изменена.");
     }
 
     private static void SaveMapStat(Team team)
     {
-        Console.WriteLine("Доступные карты: " + string.Join(", ", logicService.GetMaps()));
+        Console.WriteLine("Доступные карты: " + string.Join(", ", teamQuery.GetMaps()));
         Console.Write("Карта: ");
         string map = ReadLine();
 
@@ -287,7 +300,7 @@ class Program
             RoundsLost = ReadInt("Раундов проиграно: ", 0, 1000000)
         };
 
-        bool ok = logicService.SaveMapStat(team.Name, stat, out string error);
+        bool ok = teamEditor.SaveMapStat(team.Name, stat, out string error);
         PrintResult(ok, error, "Статистика сохранена.");
     }
 
@@ -296,14 +309,14 @@ class Program
         Console.Write("Карта, статистику по которой удалить: ");
         string map = ReadLine();
 
-        bool ok = logicService.DeleteMapStat(team.Name, map, out string error);
+        bool ok = teamEditor.DeleteMapStat(team.Name, map, out string error);
         PrintResult(ok, error, "Статистика по карте удалена.");
     }
 
     private static void DeleteTeam()
     {
         Console.Write("Название команды для удаления: ");
-        var team = logicService.GetTeam(ReadLine());
+        var team = teamQuery.GetTeam(ReadLine());
 
         if (team == null)
         {
@@ -314,7 +327,7 @@ class Program
         Console.Write($"Удалить команду {team.Name}? (y/n): ");
         if (ReadLine().Equals("y", StringComparison.OrdinalIgnoreCase))
         {
-            bool ok = logicService.DeleteTeam(team.Name, out string error);
+            bool ok = teamEditor.DeleteTeam(team.Name, out string error);
             PrintResult(ok, error, "Команда удалена.");
         }
         else

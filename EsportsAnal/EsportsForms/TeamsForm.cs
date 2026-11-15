@@ -16,7 +16,7 @@ namespace EsportsForms
     [DesignerCategory("Code")]
     public class TeamsForm : Form
     {
-        private readonly LogicService _logicService;
+        private readonly ILogicService _logicService;
 
         private readonly List<MapStat> _shownStats = new List<MapStat>();
 
@@ -45,7 +45,7 @@ namespace EsportsForms
         /// Создает форму и сразу показывает список команд
         /// </summary>
         /// <param name="logicService">Единая точка доступа к бизнес логике, через нее форма читает и меняет команды</param>
-        public TeamsForm(LogicService logicService)
+        public TeamsForm(ILogicService logicService)
         {
             _logicService = logicService;
             BuildUi();

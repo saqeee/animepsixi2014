@@ -5,7 +5,7 @@ namespace EsportsCore.Services
     /// <summary>
     /// Самостоятельно не выполняет никакой работы, а делегирует их сервисам
     /// </summary>
-    public class LogicService
+    public class LogicService : ILogicService
     {
         private readonly IDataService dataService;
         private readonly ITournamentService tournamentService;

@@ -11,13 +11,13 @@ namespace EsportsForms
     /// </summary>
     public partial class Form1 : Form
     {
-        private readonly LogicService _logicService;
+        private readonly ILogicService _logicService;
 
         /// <summary>
         /// Создает форму, которая работает с бизнес логикой, внедрённой через Ninject
         /// </summary>
         /// <param name="logicService">Единая точка доступа к бизнес-логике</param>
-        public Form1(LogicService logicService)
+        public Form1(ILogicService logicService)
         {
             _logicService = logicService;
             InitializeComponent();

@@ -13,9 +13,9 @@ namespace EsportsForms
         {
             ApplicationConfiguration.Initialize();
 
-            IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
+            using IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
             ninjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
-            LogicService logic = ninjectKernel.Get<LogicService>();
+            ILogicService logic = ninjectKernel.Get<ILogicService>();
             Application.Run(new TournamentForm(logic));
         }
     }

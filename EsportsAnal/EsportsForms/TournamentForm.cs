@@ -13,8 +13,7 @@ namespace EsportsForms
     /// </summary>
     public partial class TournamentForm : Form
     {
-        // ЛР3: форма знает только LogicService, DataService и TournamentService ей больше не нужны
-        private readonly LogicService _logicService;
+        private readonly ILogicService _logicService;
 
         private bool _isUpdating = false;
 
@@ -22,17 +21,11 @@ namespace EsportsForms
         /// Создаёт форму, которая работает с бизнес-логикой, внедрённой через Ninject
         /// </summary>
         /// <param name="logicService">Единая точка доступа к бизнес-логике</param>
-        public TournamentForm(LogicService logicService)
+        public TournamentForm(ILogicService logicService)
         {
             _logicService = logicService;
             InitializeComponent();
         }
-
-        // БЫЛО:
-        // private readonly DataService _dataService;
-        // private readonly TournamentService _tourService = new TournamentService();
-        // public TournamentForm() : this(new DataService()) { }
-        // public TournamentForm(DataService dataService) { _dataService = dataService; InitializeComponent(); }
 
         private void TournamentForm_Load(object? sender, EventArgs e)
         {

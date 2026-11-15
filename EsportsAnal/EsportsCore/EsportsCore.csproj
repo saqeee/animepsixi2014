@@ -9,12 +9,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- ПР2: подключаем слой доступа к данным -->
+		<!-- подключаем слой доступа к данным -->
 		<ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
 	</ItemGroup>
 
   <ItemGroup>
-    <!-- ЛР3: DI-контейнер Ninject (обычный Ninject, а не Ninject.MVC5: тот только для .NET Framework) -->
+    <!-- DI-контейнер Ninject  -->
     <PackageReference Include="Ninject" Version="3.3.6" />
   </ItemGroup>
 

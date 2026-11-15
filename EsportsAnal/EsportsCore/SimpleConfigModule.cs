@@ -1,5 +1,4 @@
 ﻿using DataAccessLayer;
-using EsportsCore.Models;
 using EsportsCore.Services;
 using Ninject.Modules;
 
@@ -18,17 +17,12 @@ namespace EsportsCore
             Bind<ITournamentService>().To<TournamentService>();
             Bind<IDataService>().To<DataService>();
             Bind<ITeamComparisonService>().To<TeamComparisonService>();
+            Bind<ILogicService>().To<LogicService>();
 
-            // EF. Один DataContext на оба репозитория
-            Bind<DataContext>().ToSelf().InSingletonScope();
-            Bind<IRepository<Team>>().To<EntityRepository<Team>>().InSingletonScope();
-            Bind<IRepository<MapStat>>().To<EntityRepository<MapStat>>().InSingletonScope();
+            // Один Unit of Work хранит общее подключение и репозитории Dapper.
+            Bind<IUnitOfWork>().To<DapperUnitOfWork>().InSingletonScope();
 
-            // Dapper
-            // Bind<IRepository<Team>>().To<DapperRepository<Team>>().InSingletonScope()
-            //     .WithConstructorArgument("connectionString", DbSettings.ConnectionString);
-            //Bind<IRepository<MapStat>>().To<DapperRepository<MapStat>>().InSingletonScope()
-            //    .WithConstructorArgument("connectionString", DbSettings.ConnectionString);
+            // EntityRepository и DataContext оставлены в проекте как вариант доступа через EF.
         }
     }
 }

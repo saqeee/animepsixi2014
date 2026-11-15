@@ -11,18 +11,19 @@ namespace EsportsCore.Services
     /// </summary>
     public class DatabaseSeeder
     {
+        private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Team> teams;
         private readonly IRepository<MapStat> stats;
 
         /// <summary>
-        /// Создает заполнитель БД, репозитории внедряет Ninject
+        /// Создает заполнитель БД и получает репозитории из Unit of Work.
         /// </summary>
-        /// <param name="teams">Репозиторий команд</param>
-        /// <param name="stats">Репозиторий статистики по картам</param>
-        public DatabaseSeeder(IRepository<Team> teams, IRepository<MapStat> stats)
+        /// <param name="unitOfWork">Общая единица работы для репозиториев.</param>
+        public DatabaseSeeder(IUnitOfWork unitOfWork)
         {
-            this.teams = teams;
-            this.stats = stats;
+            this.unitOfWork = unitOfWork;
+            teams = unitOfWork.GetRepository<Team>();
+            stats = unitOfWork.GetRepository<MapStat>();
         }
 
         /// <summary>
@@ -169,14 +170,25 @@ namespace EsportsCore.Services
                 }
             });
 
-            foreach (var team in seed)
+            unitOfWork.BeginTransaction();
+            try
             {
-                teams.Create(team);
-                foreach (var stat in team.MapStats.Values)
+                foreach (var team in seed)
                 {
-                    stat.TeamId = team.Id;
-                    stats.Create(stat);
+                    teams.Create(team);
+                    foreach (var stat in team.MapStats.Values)
+                    {
+                        stat.TeamId = team.Id;
+                        stats.Create(stat);
+                    }
                 }
+
+                unitOfWork.Commit();
+            }
+            catch
+            {
+                unitOfWork.Rollback();
+                throw;
             }
         }
     }

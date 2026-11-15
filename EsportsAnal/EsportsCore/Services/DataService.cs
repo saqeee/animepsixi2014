@@ -11,21 +11,21 @@ namespace EsportsCore.Services
     /// </summary>
     public class DataService : IDataService
     {
+        private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Team> teams;
         private readonly IRepository<MapStat> stats;
 
         private static readonly string[] Maps = { "Mirage", "Inferno", "Nuke", "Anubis", "Ancient", "Dust2", "Vertigo" };
 
         /// <summary>
-        /// Создает сервис поверх репозиториев, которые внедряет ninject
+        /// Создает сервис и получает необходимые репозитории из Unit of Work.
         /// </summary>
-        /// <param name="teams">Репозиторий команд</param>
-        /// <param name="stats">Репозиторий статистики по картам</param>
-        public DataService(IRepository<Team> teams, IRepository<MapStat> stats)
+        /// <param name="unitOfWork">Единица работы, предоставляющая общие репозитории.</param>
+        public DataService(IUnitOfWork unitOfWork)
         {
-            // Сервис работает с абстракциями и не зависит от конкретной БД
-            this.teams = teams;
-            this.stats = stats;
+            this.unitOfWork = unitOfWork;
+            teams = unitOfWork.GetRepository<Team>();
+            stats = unitOfWork.GetRepository<MapStat>();
         }
 
         /// <summary>
@@ -101,7 +101,8 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            teams.Create(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() });
+            ExecuteInTransaction(() =>
+                teams.Create(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() }));
             return true;
         }
 
@@ -140,7 +141,7 @@ namespace EsportsCore.Services
 
             team.Name = newName;
             team.Logo = (logo ?? string.Empty).Trim();
-            teams.Update(team);
+            ExecuteInTransaction(() => teams.Update(team));
             return true;
         }
 
@@ -177,16 +178,18 @@ namespace EsportsCore.Services
             // если статистика по этой карте уже есть обновляем ту же запись иначе добавляем новую
             stat.TeamId = team.Id;
             var existing = team.GetMapStat(stat.MapName);
-            if (existing == null)
+            ExecuteInTransaction(() =>
             {
-                stats.Create(stat);
-            }
-            else
-            {
-                stat.Id = existing.Id;
-                stats.Update(stat);
-            }
-
+                if (existing == null)
+                {
+                    stats.Create(stat);
+                }
+                else
+                {
+                    stat.Id = existing.Id;
+                    stats.Update(stat);
+                }
+            });
             return true;
         }
 
@@ -207,12 +210,16 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            foreach (var stat in stats.ReadAll().Where(s => s.TeamId == team.Id))
+            // Удаление статистики и команды фиксируется одной транзакцией.
+            ExecuteInTransaction(() =>
             {
-                stats.Delete(stat);
-            }
+                foreach (var stat in stats.ReadAll().Where(s => s.TeamId == team.Id))
+                {
+                    stats.Delete(stat);
+                }
 
-            teams.Delete(team);
+                teams.Delete(team);
+            });
             return true;
         }
 
@@ -241,8 +248,27 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            stats.Delete(stat);
+            ExecuteInTransaction(() => stats.Delete(stat));
             return true;
+        }
+
+        /// <summary>
+        /// Выполняет одну логическую операцию в транзакции.
+        /// При ошибке все изменения этой операции отменяются.
+        /// </summary>
+        private void ExecuteInTransaction(Action action)
+        {
+            unitOfWork.BeginTransaction();
+            try
+            {
+                action();
+                unitOfWork.Commit();
+            }
+            catch
+            {
+                unitOfWork.Rollback();
+                throw;
+            }
         }
     }
 }

@@ -23,7 +23,7 @@ namespace DataAccessLayer
         public bool IsInTransaction => transaction != null;
 
         /// <summary>Отдает репозиторий сущности, создает его один раз и потом отдает тот же</summary>
-        public IRepository<T> GetRepository<T>() where T : IDomainObject, new()
+        public IRepository<T> GetRepository<T>() where T : class, IDomainObject, new()
         {
             if (disposed) throw new ObjectDisposedException(nameof(DapperUnitOfWork));
 

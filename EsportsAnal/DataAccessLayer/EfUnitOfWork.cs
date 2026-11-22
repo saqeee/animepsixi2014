@@ -18,7 +18,7 @@ namespace DataAccessLayer
         public bool IsInTransaction => transaction != null;
 
         /// <summary>Возвращает репозиторий сущности</summary>
-        public IRepository<T> GetRepository<T>() where T : IDomainObject, new()
+        public IRepository<T> GetRepository<T>() where T : class, IDomainObject, new()
         {
             if (disposed) throw new ObjectDisposedException(nameof(EfUnitOfWork));
             Type entityType = typeof(T);

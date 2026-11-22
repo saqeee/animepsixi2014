@@ -8,7 +8,7 @@ namespace EsportsCore.Abstractions
 
         /// <summary>Отдает репозиторий сущности</summary>
         /// <typeparam name="T">Тип сущности</typeparam>
-        IRepository<T> GetRepository<T>() where T : IDomainObject, new();
+        IRepository<T> GetRepository<T>() where T : class, IDomainObject, new();
 
         /// <summary>Начинает транзакцию, вторую одновременно открыть нельзя</summary>
         void BeginTransaction();

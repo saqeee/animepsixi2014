@@ -2,7 +2,7 @@ namespace EsportsCore.Abstractions
 {
     /// <summary>Хранилище сущности с Id</summary>
     /// <typeparam name="T">Тип сущности</typeparam>
-    public interface IRepository<T> where T : IDomainObject, new()
+    public interface IRepository<T> where T : class, IDomainObject, new()
     {
         /// <summary>Добавляет новую сущность в БД</summary>
         /// <param name="obj">Новая сущность, которую нужно сохранить</param>

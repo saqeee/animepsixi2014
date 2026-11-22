@@ -70,7 +70,7 @@ namespace EsportsCore.Services
             };
         }
 
-        private static CompareResult Fail(string message)
+        private CompareResult Fail(string message)
         {
             return new CompareResult { Success = false, Message = message };
         }

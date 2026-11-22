@@ -6,7 +6,7 @@ using EsportsCore.Abstractions;
 namespace DataAccessLayer
 {
     /// <summary>Репозиторий на Dapper для таблицы сущности</summary>
-    public class DapperRepository<T> : IRepository<T> where T : IDomainObject, new()
+    public class DapperRepository<T> : IRepository<T> where T : class, IDomainObject, new()
     {
         private readonly IDbConnection connection;
         private readonly Func<IDbTransaction?> getTransaction;

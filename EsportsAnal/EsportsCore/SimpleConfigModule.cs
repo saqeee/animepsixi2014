@@ -30,6 +30,8 @@ namespace EsportsCore
 
             Bind<ITournamentService>().To<TournamentService>();
             Bind<ITeamComparisonService>().To<TeamComparisonService>();
+
+            Bind<AppServices>().ToSelf().InSingletonScope();
         }
     }
 }

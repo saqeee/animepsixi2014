@@ -1,6 +1,5 @@
 using DataAccessLayer;
 using EsportsCore;
-using EsportsCore.Abstractions;
 using EsportsCore.Services;
 using Ninject;
 
@@ -15,7 +14,8 @@ namespace EsportsForms
         {
             ApplicationConfiguration.Initialize();
 
-            using IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule(DataAccessFactory.CreateUnitOfWork));
+            ISimpleConfigModule configModule = new SimpleConfigModule(DataAccessFactory.CreateUnitOfWork);
+            using IKernel ninjectKernel = new StandardKernel(configModule);
 
             ninjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
 

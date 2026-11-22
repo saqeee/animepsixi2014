@@ -8,11 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- слой доступа к данным реализует контракты ядра (IDomainObject, IRepository, IUnitOfWork) -->
-    <ProjectReference Include="..\EsportsCore\EsportsCore.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- 
 	-->
     <PackageReference Include="Dapper" Version="2.*" />

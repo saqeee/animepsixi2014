@@ -1,4 +1,4 @@
-using EsportsCore.Abstractions;
+using DataAccessLayer;
 
 namespace EsportsCore.Models
 {

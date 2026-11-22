@@ -1,4 +1,4 @@
-namespace EsportsCore.Abstractions
+namespace DataAccessLayer
 {
     /// <summary>Хранилище сущности с Id</summary>
     /// <typeparam name="T">Тип сущности</typeparam>

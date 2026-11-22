@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EsportsCore.Abstractions;
+using DataAccessLayer;
 using EsportsCore.Models;
 
 namespace EsportsCore.Services

@@ -9,6 +9,11 @@
 	</PropertyGroup>
 
   <ItemGroup>
+    <!-- ядро работает с контрактами доступа к данным (IDomainObject, IRepository, IUnitOfWork) -->
+    <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- DI-контейнер Ninject  -->
     <PackageReference Include="Ninject" Version="3.3.6" />
   </ItemGroup>

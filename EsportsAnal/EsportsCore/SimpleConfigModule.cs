@@ -1,4 +1,4 @@
-using EsportsCore.Abstractions;
+using DataAccessLayer;
 using EsportsCore.Services;
 using Ninject;
 using Ninject.Modules;
@@ -6,7 +6,7 @@ using Ninject.Modules;
 namespace EsportsCore
 {
     /// <summary>Настройка Ninject - какой класс подставлять вместо интерфейса</summary>
-    public class SimpleConfigModule : NinjectModule
+    public class SimpleConfigModule : NinjectModule, ISimpleConfigModule
     {
         private readonly Func<IUnitOfWork> unitOfWorkFactory;
 
@@ -20,10 +20,10 @@ namespace EsportsCore
         /// <summary>Привязки интерфейсов к классам</summary>
         public override void Load()
         {
-            // Один UOW хранит общее подключение/контекст и репозитории выбранного хранилища.
+            // Один UOW хранит общее подключение контекст и репозитории выбранного хранилища.
             Bind<IUnitOfWork>().ToMethod(_ => unitOfWorkFactory()).InSingletonScope();
 
-            // DataService один на оба интерфейса - и на чтение, и на изменение
+            // DataService один на оба интерфейса и на чтение и на изменение
             Bind<DataService>().ToSelf().InSingletonScope();
             Bind<ITeamQueryService>().ToMethod(context => context.Kernel.Get<DataService>());
             Bind<ITeamEditorService>().ToMethod(context => context.Kernel.Get<DataService>());

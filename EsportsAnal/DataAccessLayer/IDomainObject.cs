@@ -1,4 +1,4 @@
-namespace EsportsCore.Abstractions
+namespace DataAccessLayer
 {
     /// <summary>Любая сущность, которую можно хранить в БД</summary>
     public interface IDomainObject

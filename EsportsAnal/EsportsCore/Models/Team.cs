@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using EsportsCore.Abstractions;
+using DataAccessLayer;
 using System.Linq;
 
 namespace EsportsCore.Models

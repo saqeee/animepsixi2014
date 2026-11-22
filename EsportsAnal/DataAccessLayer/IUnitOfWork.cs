@@ -1,4 +1,4 @@
-namespace EsportsCore.Abstractions
+namespace DataAccessLayer
 {
     /// <summary>UOW: одно соединение с БД, общие репозитории и одна транзакция на операцию</summary>
     public interface IUnitOfWork : IDisposable

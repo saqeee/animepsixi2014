@@ -1,5 +1,4 @@
 using System.Data;
-using EsportsCore.Abstractions;
 
 namespace DataAccessLayer
 {

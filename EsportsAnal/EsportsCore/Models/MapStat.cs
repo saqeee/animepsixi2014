@@ -7,20 +7,37 @@ namespace EsportsCore.Models
     /// </summary>
     public class MapStat : IDomainObject
     {
-        // id - первичный ключ, присваивается БД
+        /// <summary>
+        /// Идентификатор записи
+        /// </summary>
         public int Id { get; set; }
 
-        //  id команды, которой принадлежит статистика
+        /// <summary>
+        ///  id команды которой принадлежит статистика
+        /// </summary>
         public int TeamId { get; set; }
 
+        /// <summary>
+        /// Назваине карты
+        /// </summary>
         public string MapName { get; set; } = string.Empty;
 
+        /// <summary>
+        /// процент побед команды
+        /// </summary>
         public double WinRate { get; set; }
+        /// <summary>
+        /// Колво сыгранных игр
+        /// </summary>
 
         public int MatchesPlayed { get; set; }
-
+        /// <summary>
+        /// Кол-во выигранных раундов
+        /// </summary>
         public int RoundsWon { get; set; }
-
+        /// <summary>
+        /// Кол-во проигранных раундов
+        /// </summary>
         public int RoundsLost { get; set; }
     }
 }

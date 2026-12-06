@@ -1,31 +1,41 @@
+
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using EsportsCore.Services;
+using Shared;
+using Shared.DTO;
 
 namespace EsportsForms
 {
     /// <summary>
-    /// Форма сравнения двух команд по выбранной карте
+    /// Пассивное представление для сравнения двух команд по выбранной карте
     /// </summary>
-    public partial class Form1 : Form
+    public partial class Form1 : Form, IForm1View
     {
-        private readonly ITeamQueryService _teamQuery;
-        private readonly ITeamComparisonService _comparison;
+        /// <summary>
+        /// Возникает при выборе первой команды
+        /// </summary>
+        public event Action<string?>? TeamASelectionChangedEvent;
 
         /// <summary>
-        /// Создает форму сравнения, получая только нужные ей сервисы
+        /// Возникает при выборе второй команды
         /// </summary>
-        /// <param name="teamQuery">Чтение команд и списка карт</param>
-        /// <param name="comparison">Сравнение двух команд на выбранной карте</param>
-        public Form1(ITeamQueryService teamQuery, ITeamComparisonService comparison)
+        public event Action<string?>? TeamBSelectionChangedEvent;
+
+        /// <summary>
+        /// Возникает при запросе сравнения команд
+        /// </summary>
+        public event Action<string, string, string>? CompareRequestedEvent;
+
+        /// <summary>
+        /// Создает форму сравнения команд
+        /// </summary>
+        public Form1()
         {
-            _teamQuery = teamQuery;
-            _comparison = comparison;
             InitializeComponent();
             StyleControls();
-            LoadInitialData();
         }
 
         private void StyleControls()
@@ -65,89 +75,99 @@ namespace EsportsForms
         }
 
         /// <summary>
-        /// Заполняет списки команд и карт и показывает логотипы выбранных команд
+        /// Отображает список команд
         /// </summary>
-        private void LoadInitialData()
+        public void ShowTeams(List<TeamDTO> teams)
         {
-            // пока заполняем списки, обработчики выбора отключены, чтобы они не срабатывали зря
             comboBoxTeamA.SelectedIndexChanged -= ComboBoxTeamA_SelectedIndexChanged;
             comboBoxTeamB.SelectedIndexChanged -= ComboBoxTeamB_SelectedIndexChanged;
 
             comboBoxTeamA.Items.Clear();
             comboBoxTeamB.Items.Clear();
-            comboBoxMap.Items.Clear();
 
-            foreach (var team in _teamQuery.GetAllTeams())
+            foreach (var team in teams)
             {
                 comboBoxTeamA.Items.Add(team.Name);
                 comboBoxTeamB.Items.Add(team.Name);
             }
 
-            foreach (var map in _teamQuery.GetMaps())
-            {
-                comboBoxMap.Items.Add(map);
-            }
+            if (comboBoxTeamA.Items.Count > 0)
+                comboBoxTeamA.SelectedIndex = 0;
 
-            if (comboBoxTeamA.Items.Count > 0) comboBoxTeamA.SelectedIndex = 0;
-            if (comboBoxTeamB.Items.Count > 1) comboBoxTeamB.SelectedIndex = 1;
-            if (comboBoxMap.Items.Count > 0) comboBoxMap.SelectedIndex = 0;
+            if (comboBoxTeamB.Items.Count > 1)
+                comboBoxTeamB.SelectedIndex = 1;
 
             comboBoxTeamA.SelectedIndexChanged += ComboBoxTeamA_SelectedIndexChanged;
             comboBoxTeamB.SelectedIndexChanged += ComboBoxTeamB_SelectedIndexChanged;
 
-            UpdateTeamLogo(comboBoxTeamA, pictureBoxA);
-            UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
+            TeamASelectionChangedEvent?.Invoke(comboBoxTeamA.SelectedItem?.ToString());
+            TeamBSelectionChangedEvent?.Invoke(comboBoxTeamB.SelectedItem?.ToString());
         }
 
         /// <summary>
-        /// Обновляет логотип первой команды при смене выбора
+        /// Отображает список доступных карт
         /// </summary>
-        private void ComboBoxTeamA_SelectedIndexChanged(object? sender, EventArgs e)
+        public void ShowMaps(List<string> maps)
         {
-            UpdateTeamLogo(comboBoxTeamA, pictureBoxA);
+            comboBoxMap.Items.Clear();
+
+            foreach (var map in maps)
+            {
+                comboBoxMap.Items.Add(map);
+            }
+
+            if (comboBoxMap.Items.Count > 0)
+                comboBoxMap.SelectedIndex = 0;
         }
 
         /// <summary>
-        /// Обновляет логотип второй команды при смене выбора
+        /// Показывает логотип первой команды
         /// </summary>
-        private void ComboBoxTeamB_SelectedIndexChanged(object? sender, EventArgs e)
+        public void ShowTeamALogo(string? logoPath)
         {
-            UpdateTeamLogo(comboBoxTeamB, pictureBoxB);
+            if (logoPath == null)
+                return;
+
+            SetLogo(pictureBoxA, logoPath);
         }
 
         /// <summary>
-        /// Показывает логотип команды, выбранной в списке
+        /// Показывает логотип второй команды
         /// </summary>
-        private void UpdateTeamLogo(ComboBox combo, PictureBox pic)
+        public void ShowTeamBLogo(string? logoPath)
         {
-            string? teamName = combo.SelectedItem?.ToString();
-            if (teamName == null) return;
+            if (logoPath == null)
+                return;
 
-            var team = _teamQuery.GetTeam(teamName);
-            if (team == null) return;
+            SetLogo(pictureBoxB, logoPath);
+        }
 
-            Image? oldImage = pic.Image;
-            pic.Image = LoadLogo(team.Logo);
+        private void SetLogo(PictureBox pictureBox, string logoPath)
+        {
+            Image? oldImage = pictureBox.Image;
+            pictureBox.Image = LoadLogo(logoPath, pictureBox);
             oldImage?.Dispose();
         }
 
         /// <summary>
-        /// Загружает логотип из файла. Если файла нет или он не читается, возвращает заглушку
+        /// Загружает логотип из файла или показывает заглушку
         /// </summary>
-        private Image LoadLogo(string logoPath)
+        private Image LoadLogo(string logoPath, PictureBox pictureBox)
         {
             if (string.IsNullOrWhiteSpace(logoPath))
             {
-                return CreatePlaceholder("?");
+                return CreatePlaceholder("?", pictureBox);
             }
 
             try
             {
-                string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, logoPath);
+                string fullPath = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    logoPath);
 
                 if (!File.Exists(fullPath))
                 {
-                    return CreatePlaceholder("?");
+                    return CreatePlaceholder("?", pictureBox);
                 }
 
                 using (var original = Image.FromFile(fullPath))
@@ -157,28 +177,49 @@ namespace EsportsForms
             }
             catch (Exception)
             {
-                return CreatePlaceholder("!");
+                return CreatePlaceholder("!", pictureBox);
             }
         }
 
         /// <summary>
-        /// Рисует серую заглушку с символом, когда логотип недоступен
+        /// Создает заглушку для недоступного логотипа
         /// </summary>
-        private Image CreatePlaceholder(string text)
+        private Image CreatePlaceholder(string text, PictureBox pictureBox)
         {
-            var bmp = new Bitmap(Math.Max(1, pictureBoxA.Width), Math.Max(1, pictureBoxA.Height));
+            var bmp = new Bitmap(
+                Math.Max(1, pictureBox.Width),
+                Math.Max(1, pictureBox.Height));
+
             using (var g = Graphics.FromImage(bmp))
             {
                 g.Clear(Color.FromArgb(230, 230, 230));
+
                 using (var font = new Font("Arial", 28, FontStyle.Bold))
                 {
                     var textSize = g.MeasureString(text, font);
-                    g.DrawString(text, font, Brushes.Gray,
+
+                    g.DrawString(
+                        text,
+                        font,
+                        Brushes.Gray,
                         (bmp.Width - textSize.Width) / 2,
                         (bmp.Height - textSize.Height) / 2);
                 }
             }
+
             return bmp;
+        }
+
+        private void ComboBoxTeamA_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            TeamASelectionChangedEvent?.Invoke(
+                comboBoxTeamA.SelectedItem?.ToString());
+        }
+
+        private void ComboBoxTeamB_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            TeamBSelectionChangedEvent?.Invoke(
+                comboBoxTeamB.SelectedItem?.ToString());
         }
 
         private void btnCalculate_Click(object? sender, EventArgs e)
@@ -189,18 +230,32 @@ namespace EsportsForms
 
             if (teamA == null || teamB == null || map == null)
             {
-                MessageBox.Show("Выберите обе команды и карту!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Выберите обе команды и карту!",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
 
             if (teamA == teamB)
             {
-                MessageBox.Show("Выберите две разные команды для сравнения!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Выберите две разные команды для сравнения!",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
 
-            var result = _comparison.Compare(teamA, teamB, map);
+            CompareRequestedEvent?.Invoke(teamA, teamB, map);
+        }
 
+        /// <summary>
+        /// Отображает результат сравнения команд
+        /// </summary>
+        public void ShowComparisonResult(ComparisonDTO result)
+        {
             if (!result.Success || result.StatA == null || result.StatB == null)
             {
                 lblResult.Text = result.Message;
@@ -211,9 +266,12 @@ namespace EsportsForms
             }
 
             string winner = result.WinnerName;
-            Color winnerColor = winner == teamA ? Color.FromArgb(34, 139, 34) :
-                                winner == teamB ? Color.FromArgb(220, 20, 60) :
-                                Color.DarkSlateGray;
+
+            Color winnerColor = winner == result.TeamAName
+                ? Color.FromArgb(34, 139, 34)
+                : winner == result.TeamBName
+                    ? Color.FromArgb(220, 20, 60)
+                    : Color.DarkSlateGray;
 
             lblResult.ForeColor = winnerColor;
             lblResult.Text = $"🏆 {result.WinnerName}\n\n" +
@@ -225,22 +283,21 @@ namespace EsportsForms
                 result.StatA.WinRate,
                 result.StatA.MatchesPlayed,
                 result.StatA.RoundsWon,
-                result.StatA.RoundsLost
-            );
+                result.StatA.RoundsLost);
 
             lblStatsB.ForeColor = Color.FromArgb(255, 255, 255);
             lblStatsB.Text = FormatStatsRight(
                 result.StatB.WinRate,
                 result.StatB.MatchesPlayed,
                 result.StatB.RoundsWon,
-                result.StatB.RoundsLost
-            );
+                result.StatB.RoundsLost);
         }
 
         /// <summary>
         /// Форматирует статистику для левой колонки
         /// </summary>
-        private string FormatStatsLeft(double winRate, int matches, int roundsWon, int roundsLost)
+        private string FormatStatsLeft(
+            double winRate, int matches, int roundsWon, int roundsLost)
         {
             return $"Win Rate: {winRate,5:F1}%\n" +
                    $"Матчей:   {matches,5}\n" +
@@ -250,7 +307,8 @@ namespace EsportsForms
         /// <summary>
         /// Форматирует статистику для правой колонки
         /// </summary>
-        private string FormatStatsRight(double winRate, int matches, int roundsWon, int roundsLost)
+        private string FormatStatsRight(
+            double winRate, int matches, int roundsWon, int roundsLost)
         {
             return $"{winRate,5:F1}% :Win Rate\n" +
                    $"{matches,5} :Матчей\n" +

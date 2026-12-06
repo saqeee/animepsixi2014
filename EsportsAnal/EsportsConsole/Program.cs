@@ -6,7 +6,6 @@ using System.Text;
 using DataAccessLayer;
 using EsportsCore.Models;
 using EsportsCore.Services;
-using EsportsCore;
 using Ninject;
 
 namespace EsportsConsole
@@ -14,12 +13,8 @@ namespace EsportsConsole
     /// <summary>Консольное меню аналитики Esports</summary>
     public class Program : IProgram
     {
-        //private static ITeamQueryService teamQuery = null!;
-        //private static ITeamEditorService teamEditor = null!;
-        //private static ITeamComparisonService comparison = null!;
-        //private static ITournamentService tournament = null!;
 
-        private AppServices services = null!;
+        private IAppServices services = null!;
 
         static void Main()
         {
@@ -30,11 +25,11 @@ namespace EsportsConsole
         public void Run()
         {
             Console.OutputEncoding = Encoding.UTF8;
-            ISimpleConfigModule configModule = new SimpleConfigModule(DataAccessFactory.CreateUnitOfWork);
+            var configModule = new ConsoleConfigModule(DataAccessFactory.CreateUnitOfWork);
             using IKernel ninjectKernel = new StandardKernel(configModule);
             ninjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
 
-            services = ninjectKernel.Get<AppServices>();
+            services = ninjectKernel.Get<IAppServices>();
 
             while (true)
             {

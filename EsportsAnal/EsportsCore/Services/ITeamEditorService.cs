@@ -1,14 +1,21 @@
 using EsportsCore.Models;
+using System;
 
 namespace EsportsCore.Services
 {
     /// <summary>Изменение команд и их статистики по картам</summary>
     public interface ITeamEditorService
     {
+        /// <summary>
+        /// Возникает после успешного изменения данных команды или статистики
+        /// </summary>
+        event EventHandler<TeamDataChangedEventArgs>? DataChanged;
+
         /// <summary>Добавляет команду</summary>
         /// <param name="name">Название команды</param>
         /// <param name="logo">Путь к логотипу</param>
         /// <param name="error">Текст ошибки, если добавить не удалось</param>
+
         bool AddTeam(string name, string logo, out string error);
 
         /// <summary>Меняет название и логотип команды</summary>

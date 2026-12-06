@@ -8,21 +8,16 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 
-  <ItemGroup>
-    <!-- ядро работает с контрактами доступа к данным (IDomainObject, IRepository, IUnitOfWork) -->
-    <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<!-- ядро работает с контрактами доступа к данным (IDomainObject, IRepository, IUnitOfWork) -->
+		<ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <!-- DI-контейнер Ninject  -->
-    <PackageReference Include="Ninject" Version="3.3.6" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- все логотипы копируются рядом с программой, новые png подхватятся сами -->
-    <None Update="Services\logo\*.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+	<ItemGroup>
+		<!-- все логотипы копируются рядом с программой, новые png подхватятся сами -->
+		<None Update="Services\logo\*.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
 
 </Project>

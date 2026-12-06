@@ -13,14 +13,25 @@ namespace EsportsCore.Models
         /// <summary>Винрейт который считается нейтральным если по команде нет данных</summary>
         public const double NeutralWinRate = 50.0;
 
-        // Id первичный ключ, присваивается БД
+        /// <summary>
+        /// Идентиф команды в бд
+        /// </summary>
         public int Id { get; set; }
+
+        /// <summary>
+        /// название команды
+        /// </summary>
 
         public string Name { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Лого команды(путь)
+        /// </summary>
         public string Logo { get; set; } = string.Empty;
 
-        // словарь не хранится в таблице Team, статистика лежит в таблице MapStat, DataService подставляет её сюда
+        /// <summary>
+        /// словарь не хранится в таблице Team, статистика лежит в таблице MapStat, DataService подставляет её сюда
+        /// </summary>
         [NotMapped]
         public Dictionary<string, MapStat> MapStats { get; set; } = new Dictionary<string, MapStat>();
 

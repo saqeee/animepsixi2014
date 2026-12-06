@@ -1,58 +1,72 @@
+
+using Shared;
+using Shared.DTO;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
-using EsportsCore.Models;
-using EsportsCore.Services;
 
 namespace EsportsForms
 {
-
     /// <summary>
-    /// Форма управления командами 
+    /// Пассивное представление для управления командами и статистикой карт
     /// </summary>
     [DesignerCategory("Code")]
-    public class TeamsForm : Form
+    public class TeamsForm : Form, ITeamsView
     {
-        private readonly ITeamQueryService _teamQuery;
-        private readonly ITeamEditorService _teamEditor;
+        private readonly List<MapStatDTO> _shownStats = new List<MapStatDTO>();
 
-        private readonly List<MapStat> _shownStats = new List<MapStat>();
+        private bool _isUpdatingTeams;
+        private string? _selectedTeamName;
 
         private readonly ListBox listTeams = new ListBox();
-
         private readonly TextBox txtName = new TextBox();
-
         private readonly TextBox txtLogo = new TextBox();
-
         private readonly ListBox listMaps = new ListBox();
-
         private readonly ComboBox comboMap = new ComboBox();
-
         private readonly NumericUpDown numWinRate = new NumericUpDown();
-
         private readonly NumericUpDown numMatches = new NumericUpDown();
-
-
         private readonly NumericUpDown numRoundsWon = new NumericUpDown();
-
-
         private readonly NumericUpDown numRoundsLost = new NumericUpDown();
         private readonly Label lblStatus = new Label();
 
         /// <summary>
-        /// Создает форму и сразу показывает список команд
+        /// Возникает при добавлении команды
         /// </summary>
-        /// <param name="teamQuery">Чтение команд и карт</param>
-        /// <param name="teamEditor">Добавление, изменение и удаление команд и статистики</param>
-        public TeamsForm(ITeamQueryService teamQuery, ITeamEditorService teamEditor)
+        public event Action<TeamDTO>? AddTeamEvent;
+
+        /// <summary>
+        /// Возникает при изменении команды
+        /// </summary>
+        public event Action<string, TeamDTO>? UpdateTeamEvent;
+
+        /// <summary>
+        /// Возникает при удалении команды
+        /// </summary>
+        public event Action<string>? DeleteTeamEvent;
+
+        /// <summary>
+        /// Возникает при выборе команды
+        /// </summary>
+        public event Action<string?>? TeamSelectionChangedEvent;
+
+        /// <summary>
+        /// Возникает при сохранении статистики карты
+        /// </summary>
+        public event Action<string, MapStatDTO>? SaveMapStatEvent;
+
+        /// <summary>
+        /// Возникает при удалении статистики карты
+        /// </summary>
+        public event Action<string, string>? DeleteMapStatEvent;
+
+        /// <summary>
+        /// Создает форму управления командами
+        /// </summary>
+        public TeamsForm()
         {
-            _teamQuery = teamQuery;
-            _teamEditor = teamEditor;
             BuildUi();
-            RefreshTeams(null);
         }
 
         private void BuildUi()
@@ -88,15 +102,23 @@ namespace EsportsForms
             txtLogo.Size = new Size(310, 23);
             Controls.Add(txtLogo);
 
-            Label hint = MakeLabel("Путь от папки программы, например Services/logo/navi.png", 230, 108);
+            Label hint = MakeLabel(
+                "Путь от папки программы, например Services/logo/navi.png", 230, 108);
             hint.ForeColor = Color.Gray;
             hint.Font = new Font("Segoe UI", 8F);
             Controls.Add(hint);
 
-            Controls.Add(MakeButton("Добавить", 230, 132, 90, Color.FromArgb(166, 227, 161), btnAdd_Click));
-            Controls.Add(MakeButton("Сохранить", 330, 132, 100, Color.FromArgb(203, 166, 247), btnUpdate_Click));
-            Controls.Add(MakeButton("Удалить", 440, 132, 90, Color.FromArgb(243, 139, 168), btnDelete_Click));
-            Controls.Add(MakeButton("Очистить", 540, 132, 90, Color.FromArgb(180, 190, 254), btnClear_Click));
+            Controls.Add(MakeButton("Добавить", 230, 132, 90,
+                Color.FromArgb(166, 227, 161), btnAdd_Click));
+
+            Controls.Add(MakeButton("Сохранить", 330, 132, 100,
+                Color.FromArgb(203, 166, 247), btnUpdate_Click));
+
+            Controls.Add(MakeButton("Удалить", 440, 132, 90,
+                Color.FromArgb(243, 139, 168), btnDelete_Click));
+
+            Controls.Add(MakeButton("Очистить", 540, 132, 90,
+                Color.FromArgb(180, 190, 254), btnClear_Click));
 
             Controls.Add(MakeLabel("Статистика по картам выбранной команды", 230, 182));
             StyleInput(listMaps);
@@ -114,8 +136,6 @@ namespace EsportsForms
 
             StyleInput(comboMap);
             comboMap.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboMap.Items.AddRange(_teamQuery.GetMaps().ToArray());
-            if (comboMap.Items.Count > 0) comboMap.SelectedIndex = 0;
             comboMap.Location = new Point(230, 360);
             comboMap.Size = new Size(100, 23);
             Controls.Add(comboMap);
@@ -125,15 +145,19 @@ namespace EsportsForms
             SetupNumber(numRoundsWon, 530, 110, 1000000, 0);
             SetupNumber(numRoundsLost, 650, 110, 1000000, 0);
 
-            Controls.Add(MakeButton("Сохранить карту", 230, 400, 150, Color.FromArgb(166, 227, 161), btnSaveMap_Click));
-            Controls.Add(MakeButton("Удалить карту", 390, 400, 150, Color.FromArgb(243, 139, 168), btnDeleteMap_Click));
+            Controls.Add(MakeButton("Сохранить карту", 230, 400, 150,
+                Color.FromArgb(166, 227, 161), btnSaveMap_Click));
+
+            Controls.Add(MakeButton("Удалить карту", 390, 400, 150,
+                Color.FromArgb(243, 139, 168), btnDeleteMap_Click));
 
             lblStatus.AutoSize = false;
             lblStatus.Location = new Point(12, 485);
             lblStatus.Size = new Size(640, 36);
             Controls.Add(lblStatus);
 
-            Controls.Add(MakeButton("Закрыть", 670, 490, 100, Color.FromArgb(180, 190, 254), btnClose_Click));
+            Controls.Add(MakeButton("Закрыть", 670, 490, 100,
+                Color.FromArgb(180, 190, 254), btnClose_Click));
         }
 
         private static Label MakeLabel(string text, int x, int y)
@@ -146,7 +170,9 @@ namespace EsportsForms
                 ForeColor = Color.White
             };
         }
-        private static Button MakeButton(string text, int x, int y, int width, Color color, EventHandler onClick)
+
+        private static Button MakeButton(
+            string text, int x, int y, int width, Color color, EventHandler onClick)
         {
             var button = new Button
             {
@@ -158,8 +184,10 @@ namespace EsportsForms
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
+
             button.FlatAppearance.BorderSize = 0;
             button.Click += onClick;
+
             return button;
         }
 
@@ -168,7 +196,9 @@ namespace EsportsForms
             control.BackColor = Color.FromArgb(40, 42, 60);
             control.ForeColor = Color.White;
         }
-        private void SetupNumber(NumericUpDown box, int x, int width, int maximum, int decimals)
+
+        private void SetupNumber(
+            NumericUpDown box, int x, int width, int maximum, int decimals)
         {
             StyleInput(box);
             box.Minimum = 0;
@@ -179,75 +209,106 @@ namespace EsportsForms
             Controls.Add(box);
         }
 
-        private void RefreshTeams(string? selectName)
+        /// <summary>
+        /// Отображает список команд и выбирает указанную команду
+        /// </summary>
+        public void ShowTeams(List<TeamDTO> teams, string? selectedTeamName)
         {
+            _isUpdatingTeams = true;
+
             listTeams.Items.Clear();
 
-            foreach (var team in _teamQuery.GetAllTeams())
+            foreach (var team in teams)
             {
                 listTeams.Items.Add(team.Name);
             }
 
-            listTeams.SelectedIndex = selectName == null ? -1 : listTeams.Items.IndexOf(selectName);
-            ShowSelectedTeam();
-        }
-
-        private Team? GetSelectedTeam()
-        {
-            string? name = listTeams.SelectedItem as string;
-            return name == null ? null : _teamQuery.GetTeam(name);
-        }
-
-        private void ShowSelectedTeam()
-        {
-            var team = GetSelectedTeam();
-
-            if (team == null)
+            if (selectedTeamName != null)
             {
-                txtName.Text = string.Empty;
-                txtLogo.Text = string.Empty;
+                listTeams.SelectedIndex =
+                    listTeams.Items.IndexOf(selectedTeamName);
             }
             else
             {
-                txtName.Text = team.Name;
-                txtLogo.Text = team.Logo;
+                listTeams.SelectedIndex = -1;
             }
 
-            RefreshMaps();
+            _isUpdatingTeams = false;
         }
 
-        private void RefreshMaps()
+        /// <summary>
+        /// Отображает выбранную команду и ее статистику
+        /// </summary>
+        public void ShowSelectedTeam(TeamDTO? team, List<MapStatDTO> stats)
         {
+            _selectedTeamName = team?.Name;
+
+            txtName.Text = team?.Name ?? string.Empty;
+            txtLogo.Text = team?.Logo ?? string.Empty;
+
             listMaps.Items.Clear();
             _shownStats.Clear();
 
-            var team = GetSelectedTeam();
-            if (team == null) return;
+            numWinRate.Value = 0;
+            numMatches.Value = 0;
+            numRoundsWon.Value = 0;
+            numRoundsLost.Value = 0;
 
-            foreach (var stat in team.MapStats.Values.OrderBy(s => s.MapName))
+            foreach (var stat in stats)
             {
                 _shownStats.Add(stat);
-                listMaps.Items.Add($"{stat.MapName}: {stat.WinRate:F1}%, матчей {stat.MatchesPlayed}, раунды {stat.RoundsWon}-{stat.RoundsLost}");
+
+                listMaps.Items.Add(
+                    $"{stat.MapName}: {stat.WinRate:F1}%, матчей " +
+                    $"{stat.MatchesPlayed}, раунды {stat.RoundsWon}-{stat.RoundsLost}");
             }
         }
 
-        private void ShowStatus(string text, bool isError)
+        /// <summary>
+        /// Отображает список доступных карт
+        /// </summary>
+        public void ShowMaps(List<string> maps)
         {
-            lblStatus.Text = text;
+            comboMap.Items.Clear();
+
+            foreach (var map in maps)
+            {
+                comboMap.Items.Add(map);
+            }
+
+            if (comboMap.Items.Count > 0)
+            {
+                comboMap.SelectedIndex = 0;
+            }
+        }
+
+        /// <summary>
+        /// Показывает сообщение пользователю
+        /// </summary>
+        public void ShowMessage(string message, bool isError)
+        {
+            lblStatus.Text = message;
             lblStatus.ForeColor = isError ? Color.OrangeRed : Color.LightGreen;
         }
 
         private void ListTeams_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            ShowSelectedTeam();
+            if (_isUpdatingTeams)
+                return;
+
+            string? name = listTeams.SelectedItem as string;
+            TeamSelectionChangedEvent?.Invoke(name);
         }
 
         private void ListMaps_SelectedIndexChanged(object? sender, EventArgs e)
         {
             int index = listMaps.SelectedIndex;
-            if (index < 0 || index >= _shownStats.Count) return;
+
+            if (index < 0 || index >= _shownStats.Count)
+                return;
 
             var stat = _shownStats[index];
+
             comboMap.SelectedIndex = comboMap.FindStringExact(stat.MapName);
             numWinRate.Value = (decimal)stat.WinRate;
             numMatches.Value = stat.MatchesPlayed;
@@ -257,84 +318,74 @@ namespace EsportsForms
 
         private void btnAdd_Click(object? sender, EventArgs e)
         {
-            if (!_teamEditor.AddTeam(txtName.Text, txtLogo.Text, out string error))
-            {
-                ShowStatus(error, true);
-                return;
-            }
-
-            string? addedName = _teamQuery.GetTeam(txtName.Text)?.Name;
-            RefreshTeams(addedName);
-            ShowStatus($"Команда {addedName} добавлена. Теперь можно внести статистику по картам.", false);
+            var team = new TeamDTO(txtName.Text, txtLogo.Text);
+            AddTeamEvent?.Invoke(team);
         }
 
         private void btnUpdate_Click(object? sender, EventArgs e)
         {
-            var team = GetSelectedTeam();
-            if (team == null)
+            if (_selectedTeamName == null)
             {
-                ShowStatus("Сначала выберите команду в списке.", true);
+                ShowMessage("Сначала выберите команду в списке.", true);
                 return;
             }
 
-            if (!_teamEditor.UpdateTeam(team.Name, txtName.Text, txtLogo.Text, out string error))
-            {
-                ShowStatus(error, true);
-                return;
-            }
+            var team = new TeamDTO(txtName.Text, txtLogo.Text);
 
-            string? newName = _teamQuery.GetTeam(txtName.Text)?.Name;
-            RefreshTeams(newName);
-            ShowStatus("Изменения сохранены.", false);
+            UpdateTeamEvent?.Invoke(_selectedTeamName, team);
         }
 
         private void btnDelete_Click(object? sender, EventArgs e)
         {
-            var team = GetSelectedTeam();
-            if (team == null)
+            if (_selectedTeamName == null)
             {
-                ShowStatus("Сначала выберите команду в списке.", true);
+                ShowMessage("Сначала выберите команду в списке.", true);
                 return;
             }
 
-            var answer = MessageBox.Show($"Удалить команду {team.Name} вместе со всей статистикой?",
-                "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (answer != DialogResult.Yes) return;
+            var answer = MessageBox.Show(
+                $"Удалить команду {_selectedTeamName} вместе со всей статистикой?",
+                "Подтверждение",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
 
-            string deletedName = team.Name;
-            if (!_teamEditor.DeleteTeam(deletedName, out string error))
+            if (answer == DialogResult.Yes)
             {
-                ShowStatus(error, true);
-                return;
+                DeleteTeamEvent?.Invoke(_selectedTeamName);
             }
-
-            RefreshTeams(null);
-            ShowStatus($"Команда {deletedName} удалена.", false);
         }
 
         private void btnClear_Click(object? sender, EventArgs e)
         {
-            RefreshTeams(null);
-            ShowStatus(string.Empty, false);
+            if (listTeams.SelectedIndex >= 0)
+            {
+                listTeams.SelectedIndex = -1;
+            }
+            else
+            {
+                TeamSelectionChangedEvent?.Invoke(null);
+            }
+
+            ShowMessage(string.Empty, false);
         }
 
         private void btnSaveMap_Click(object? sender, EventArgs e)
         {
-            var team = GetSelectedTeam();
-            if (team == null)
+            if (_selectedTeamName == null)
             {
-                ShowStatus("Сначала выберите команду в списке.", true);
+                ShowMessage("Сначала выберите команду в списке.", true);
                 return;
             }
 
             string? map = comboMap.SelectedItem?.ToString();
+
             if (map == null)
             {
-                ShowStatus("Выберите карту.", true);
+                ShowMessage("Выберите карту.", true);
                 return;
             }
 
-            var stat = new MapStat
+            var stat = new MapStatDTO
             {
                 MapName = map,
                 WinRate = (double)numWinRate.Value,
@@ -343,40 +394,26 @@ namespace EsportsForms
                 RoundsLost = (int)numRoundsLost.Value
             };
 
-            if (!_teamEditor.SaveMapStat(team.Name, stat, out string error))
-            {
-                ShowStatus(error, true);
-                return;
-            }
-
-            RefreshMaps();
-            ShowStatus($"Статистика по карте {map} сохранена.", false);
+            SaveMapStatEvent?.Invoke(_selectedTeamName, stat);
         }
 
         private void btnDeleteMap_Click(object? sender, EventArgs e)
         {
-            var team = GetSelectedTeam();
-            if (team == null)
+            if (_selectedTeamName == null)
             {
-                ShowStatus("Сначала выберите команду в списке.", true);
+                ShowMessage("Сначала выберите команду в списке.", true);
                 return;
             }
 
             string? map = comboMap.SelectedItem?.ToString();
+
             if (map == null)
             {
-                ShowStatus("Выберите карту.", true);
+                ShowMessage("Выберите карту.", true);
                 return;
             }
 
-            if (!_teamEditor.DeleteMapStat(team.Name, map, out string error))
-            {
-                ShowStatus(error, true);
-                return;
-            }
-
-            RefreshMaps();
-            ShowStatus($"Статистика по карте {map} удалена.", false);
+            DeleteMapStatEvent?.Invoke(_selectedTeamName, map);
         }
 
         private void btnClose_Click(object? sender, EventArgs e)

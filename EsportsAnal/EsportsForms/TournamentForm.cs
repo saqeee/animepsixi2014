@@ -1,194 +1,217 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
-using EsportsCore.Models;
-using EsportsCore.Services;
+using Shared;
+using Shared.DTO;
 
 namespace EsportsForms
 {
     /// <summary>
-    /// прогноз турнирной сетки на 8 команд
+    /// Пассивное представление турнирной сетки на восемь команд
     /// </summary>
-    public partial class TournamentForm : Form
+    public partial class TournamentForm : Form, ITournamentView
     {
-        private readonly ITeamQueryService _teamQuery;
-        private readonly ITeamEditorService _teamEditor;
-        private readonly ITeamComparisonService _comparison;
-        private readonly ITournamentService _tournament;
+        private bool _isUpdating;
 
-        private bool _isUpdating = false;
+        /// <summary>
+        /// Возникает при изменении выбора команд в турнирной сетке
+        /// </summary>
+        public event Action<TournamentBracketDTO>? BracketSelectionChangedEvent;
 
-        /// <summary>Создает форму и получает нужные сервисы</summary>
-        /// <param name="teamQuery">Чтение команд</param>
-        /// <param name="teamEditor">Изменение команд</param>
-        /// <param name="comparison">Сравнение команд на карте</param>
-        /// <param name="tournament">Прогноз матчей</param>
-        public TournamentForm(
-            ITeamQueryService teamQuery,
-            ITeamEditorService teamEditor,
-            ITeamComparisonService comparison,
-            ITournamentService tournament)
+        /// <summary>
+        /// Возникает при запросе дополнительного сравнения команд
+        /// </summary>
+        public event Action? ExtraStatisticsRequestedEvent;
+
+        /// <summary>
+        /// Возникает при запросе управления командами
+        /// </summary>
+        public event Action? TeamsManagementRequestedEvent;
+
+        /// <summary>
+        /// Создает форму турнирной сетки
+        /// </summary>
+        public TournamentForm()
         {
-            _teamQuery = teamQuery;
-            _teamEditor = teamEditor;
-            _comparison = comparison;
-            _tournament = tournament;
             InitializeComponent();
         }
 
-        private void TournamentForm_Load(object? sender, EventArgs e)
-        {
-            InitInitialTeams();
-        }
-
         /// <summary>
-        /// Заполняет списки четвертьфиналов командами
-        /// Если команд меньше 8, лишние списки остаются пустыми
+        /// Заполняет четвертьфиналы списком команд
         /// </summary>
-        private void InitInitialTeams()
+        public void ShowInitialTeams(List<string> teams)
         {
-            string[] teamNames = _teamQuery.GetAllTeams().Select(t => t.Name).ToArray();
-
-            ComboBox[] qfBoxes = new ComboBox[] {
-                qf1_teamA, qf1_teamB, qf2_teamA, qf2_teamB,
-                qf3_teamA, qf3_teamB, qf4_teamA, qf4_teamB
+            ComboBox[] qfBoxes =
+            {
+                qf1_teamA, qf1_teamB,
+                qf2_teamA, qf2_teamB,
+                qf3_teamA, qf3_teamB,
+                qf4_teamA, qf4_teamB
             };
 
             _isUpdating = true;
+
             try
             {
                 for (int i = 0; i < qfBoxes.Length; i++)
                 {
                     qfBoxes[i].Items.Clear();
-                    qfBoxes[i].Items.AddRange(teamNames);
-                    qfBoxes[i].SelectedIndex = i < teamNames.Length ? i : -1;
+                    qfBoxes[i].Items.AddRange(teams.ToArray());
+
+                    qfBoxes[i].SelectedIndex =
+                        i < teams.Count ? i : -1;
                 }
             }
             finally
             {
                 _isUpdating = false;
             }
-
-            RunFullCalculation();
         }
 
-        private Team? ProcessPair(ComboBox cbA, ComboBox cbB, Label lblA, Label lblB)
+        /// <summary>
+        /// Возвращает текущий выбор команд в турнирной сетке
+        /// </summary>
+        public TournamentBracketDTO GetCurrentSelection()
         {
-            string? nameA = cbA.SelectedItem?.ToString();
-            string? nameB = cbB.SelectedItem?.ToString();
-
-            if (string.IsNullOrEmpty(nameA) || string.IsNullOrEmpty(nameB) || nameA == nameB)
+            return new TournamentBracketDTO
             {
-                lblA.Text = "0%";
-                lblB.Text = "0%";
-                lblA.BackColor = Color.FromArgb(60, 60, 80);
-                lblB.BackColor = Color.FromArgb(60, 60, 80);
-                return null;
-            }
+                QuarterFinals = new List<TournamentMatchDTO>
+                {
+                    GetSelection(qf1_teamA, qf1_teamB),
+                    GetSelection(qf2_teamA, qf2_teamB),
+                    GetSelection(qf3_teamA, qf3_teamB),
+                    GetSelection(qf4_teamA, qf4_teamB)
+                },
 
-            Team? teamA = _teamQuery.GetTeam(nameA);
-            Team? teamB = _teamQuery.GetTeam(nameB);
+                SemiFinals = new List<TournamentMatchDTO>
+                {
+                    GetSelection(sf1_teamA, sf1_teamB),
+                    GetSelection(sf2_teamA, sf2_teamB)
+                },
 
-            TourMatch match = _tournament.PredictMatch(teamA, teamB);
-
-            lblA.Text = $"{match.ProbabilityA:F0}%";
-            lblB.Text = $"{match.ProbabilityB:F0}%";
-
-            bool aIsFavorite = match.Winner == teamA;
-            lblA.BackColor = aIsFavorite ? Color.FromArgb(35, 134, 54) : Color.FromArgb(200, 35, 51);
-            lblB.BackColor = aIsFavorite ? Color.FromArgb(200, 35, 51) : Color.FromArgb(35, 134, 54);
-
-            return match.Winner;
+                GrandFinal = GetSelection(final_teamA, final_teamB)
+            };
         }
 
-        private void RunFullCalculation()
+        private static TournamentMatchDTO GetSelection(ComboBox teamA, ComboBox teamB)
         {
-            if (_isUpdating) return;
+            return new TournamentMatchDTO
+            {
+                TeamAName = teamA.SelectedItem?.ToString(),
+                TeamBName = teamB.SelectedItem?.ToString()
+            };
+        }
 
+        /// <summary>
+        /// Отображает результаты всех матчей и победителя турнира
+        /// </summary>
+        public void ShowBracket(TournamentBracketDTO bracket)
+        {
             _isUpdating = true;
+
             try
             {
-                // четыре матча 1/4 финала
-                Team? wQf1 = ProcessPair(qf1_teamA, qf1_teamB, qf1_chanceA, qf1_chanceB);
-                Team? wQf2 = ProcessPair(qf2_teamA, qf2_teamB, qf2_chanceA, qf2_chanceB);
-                Team? wQf3 = ProcessPair(qf3_teamA, qf3_teamB, qf3_chanceA, qf3_chanceB);
-                Team? wQf4 = ProcessPair(qf4_teamA, qf4_teamB, qf4_chanceA, qf4_chanceB);
+                ApplyMatch(
+                    qf1_teamA, qf1_teamB,
+                    qf1_chanceA, qf1_chanceB,
+                    bracket.QuarterFinals[0]);
 
-                // доступные команды для полуфиналов строго участники предыдущих матчей
-                UpdateSemiFinalBoxes(sf1_teamA, qf1_teamA, qf1_teamB, wQf1?.Name);
-                UpdateSemiFinalBoxes(sf1_teamB, qf2_teamA, qf2_teamB, wQf2?.Name);
+                ApplyMatch(
+                    qf2_teamA, qf2_teamB,
+                    qf2_chanceA, qf2_chanceB,
+                    bracket.QuarterFinals[1]);
 
-                UpdateSemiFinalBoxes(sf2_teamA, qf3_teamA, qf3_teamB, wQf3?.Name);
-                UpdateSemiFinalBoxes(sf2_teamB, qf4_teamA, qf4_teamB, wQf4?.Name);
+                ApplyMatch(
+                    qf3_teamA, qf3_teamB,
+                    qf3_chanceA, qf3_chanceB,
+                    bracket.QuarterFinals[2]);
 
-                // два матча 1/2 финала
-                Team? wSf1 = ProcessPair(sf1_teamA, sf1_teamB, sf1_chanceA, sf1_chanceB);
-                Team? wSf2 = ProcessPair(sf2_teamA, sf2_teamB, sf2_chanceA, sf2_chanceB);
+                ApplyMatch(
+                    qf4_teamA, qf4_teamB,
+                    qf4_chanceA, qf4_chanceB,
+                    bracket.QuarterFinals[3]);
 
-                // доступные команды для финала
-                UpdateSemiFinalBoxes(final_teamA, sf1_teamA, sf1_teamB, wSf1?.Name);
-                UpdateSemiFinalBoxes(final_teamB, sf2_teamA, sf2_teamB, wSf2?.Name);
+                ApplyMatch(
+                    sf1_teamA, sf1_teamB,
+                    sf1_chanceA, sf1_chanceB,
+                    bracket.SemiFinals[0]);
 
-                // финал
-                Team? champion = ProcessPair(final_teamA, final_teamB, final_chanceA, final_chanceB);
+                ApplyMatch(
+                    sf2_teamA, sf2_teamB,
+                    sf2_chanceA, sf2_chanceB,
+                    bracket.SemiFinals[1]);
 
-                // победитель турнира
-                if (lblChampion != null)
-                {
-                    lblChampion.Text = champion != null ? $"🏆 ЧЕМПИОН: {champion.Name.ToUpper()}" : "🏆 ЧЕМПИОН: —";
-                }
+                ApplyMatch(
+                    final_teamA, final_teamB,
+                    final_chanceA, final_chanceB,
+                    bracket.GrandFinal);
+
+                lblChampion.Text = bracket.ChampionName != null
+                    ? $"🏆 ЧЕМПИОН: {bracket.ChampionName.ToUpper()}"
+                    : "🏆 ЧЕМПИОН: —";
             }
             finally
             {
                 _isUpdating = false;
             }
         }
-        private void UpdateSemiFinalBoxes(ComboBox targetCb, ComboBox matchTeamA, ComboBox matchTeamB, string? winnerName)
+
+        private static void SetComboItems(ComboBox combo, List<string> options, string? selectedName)
         {
-            string? currentSelected = targetCb.SelectedItem?.ToString();
+            combo.Items.Clear();
 
-            targetCb.Items.Clear();
+            combo.Items.AddRange(options.ToArray());
 
-            // добавляем только тех, кто играл в матче раундом ниже
-            if (matchTeamA.SelectedItem != null) targetCb.Items.Add(matchTeamA.SelectedItem.ToString()!);
-            if (matchTeamB.SelectedItem != null && matchTeamB.SelectedItem.ToString() != matchTeamA.SelectedItem?.ToString())
-            {
-                targetCb.Items.Add(matchTeamB.SelectedItem.ToString()!);
-            }
-
-            if (!string.IsNullOrEmpty(currentSelected) && targetCb.Items.Contains(currentSelected))
-            {
-                targetCb.SelectedItem = currentSelected;
-            }
-            else if (!string.IsNullOrEmpty(winnerName) && targetCb.Items.Contains(winnerName))
-            {
-                targetCb.SelectedItem = winnerName;
-            }
-            else if (targetCb.Items.Count > 0)
-            {
-                targetCb.SelectedIndex = 0;
-            }
+            if (selectedName != null && combo.Items.Contains(selectedName))
+                combo.SelectedItem = selectedName;
+            else
+                combo.SelectedIndex = -1;
         }
 
-        private void btnExtraCalculate_Click(object? sender, EventArgs e)
+        private static void ApplyMatch( ComboBox teamA,ComboBox teamB,Label chanceA,Label chanceB,TournamentMatchDTO match)
         {
-            using var detailForm = new Form1(_teamQuery, _comparison);
-            detailForm.ShowDialog();
-        }
+            SetComboItems(teamA, match.TeamAOptions, match.TeamAName);
+            SetComboItems(teamB, match.TeamBOptions, match.TeamBName);
 
-        private void btnTeams_Click(object? sender, EventArgs e)
-        {
-            using var teamsForm = new TeamsForm(_teamQuery, _teamEditor);
-            teamsForm.ShowDialog();
+            if (!match.HasPrediction)
+            {
+                chanceA.Text = "0%";
+                chanceB.Text = "0%";
 
-            InitInitialTeams();
+                chanceA.BackColor = Color.FromArgb(60, 60, 80);
+                chanceB.BackColor = Color.FromArgb(60, 60, 80);
+
+                return;
+            }
+
+            chanceA.Text = $"{match.ProbabilityA:F0}%";
+            chanceB.Text = $"{match.ProbabilityB:F0}%";
+
+            chanceA.BackColor = match.TeamAIsWinner
+                ? Color.FromArgb(35, 134, 54)
+                : Color.FromArgb(200, 35, 51);
+
+            chanceB.BackColor = match.TeamAIsWinner
+                ? Color.FromArgb(200, 35, 51)
+                : Color.FromArgb(35, 134, 54);
         }
 
         private void TeamsChanged(object? sender, EventArgs e)
         {
-            RunFullCalculation();
+            if (_isUpdating)
+                return;
+
+            BracketSelectionChangedEvent?.Invoke(GetCurrentSelection());
+        }
+
+        private void btnExtraCalculate_Click(object? sender, EventArgs e)
+        {
+            ExtraStatisticsRequestedEvent?.Invoke();
+        }
+
+        private void btnTeams_Click(object? sender, EventArgs e)
+        {
+            TeamsManagementRequestedEvent?.Invoke();
         }
     }
 }

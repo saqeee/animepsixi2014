@@ -650,7 +650,6 @@
             Name = "TournamentForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Турнирная Сетка";
-            Load += TournamentForm_Load;
             pnlQf1.ResumeLayout(false);
             pnlQf2.ResumeLayout(false);
             pnlQf3.ResumeLayout(false);

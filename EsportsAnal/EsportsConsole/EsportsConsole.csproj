@@ -8,9 +8,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EsportsBT\EsportsBT.csproj" />
     <ProjectReference Include="..\EsportsCore\EsportsCore.csproj" />
     <!-- точка сборки собирает конкретную реализацию доступа к данным -->
     <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
   </ItemGroup>
-
+	
+	<ItemGroup>
+  <PackageReference Include="Ninject" Version="3.3.6" />
+</ItemGroup>
+	        
 </Project>

@@ -1,32 +1,24 @@
-using DataAccessLayer;
-using EsportsCore;
-using EsportsCore.Services;
-using Ninject;
 
+using EsportsBT;
 
 namespace EsportsForms
 {
     internal static class Program
     {
-
         [STAThread]
         static void Main()
         {
             ApplicationConfiguration.Initialize();
 
-            ISimpleConfigModule configModule = new SimpleConfigModule(DataAccessFactory.CreateUnitOfWork);
-            using IKernel ninjectKernel = new StandardKernel(configModule);
+            AplliBT.Run(
+                () => new TournamentForm(),
 
-            ninjectKernel.Get<DatabaseSeeder>().SeedIfEmpty();
+                () => new Form1(), form => { form.ShowDialog(); },
 
-            var tournamentForm = new TournamentForm(
-                ninjectKernel.Get<ITeamQueryService>(),
-                ninjectKernel.Get<ITeamEditorService>(),
-                ninjectKernel.Get<ITeamComparisonService>(),
-                ninjectKernel.Get<ITournamentService>());
+                () => new TeamsForm(), form => { form.ShowDialog(); },
 
-            Application.Run(tournamentForm);
+                form => Application.Run(form)
+            );
         }
-
     }
 }

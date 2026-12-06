@@ -6,6 +6,11 @@ namespace EsportsCore.Services
     /// <summary>CRUD над командами и статистикой по картам</summary>
     public class DataService : ITeamQueryService, ITeamEditorService
     {
+        /// <summary>
+        /// Возникает после успешного изменения данных
+        /// </summary>
+        public event EventHandler<TeamDataChangedEventArgs>? DataChanged;
+
         private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Team> teams;
         private readonly IRepository<MapStat> stats;
@@ -75,8 +80,8 @@ namespace EsportsCore.Services
         /// </summary>
         /// <param name="name">Название команды</param>
         /// <param name="logo">Путь к логотипу</param>
-        /// <param name="error">Текст ошибки, если добавить не удалось</param>
-        /// <returns>true, если команда добавлена, иначе false</returns>
+        /// <param name="error">Текст ошибки если добавить не удалось</param>
+        /// <returns>true, если команда добавлена иначе false</returns>
         public bool AddTeam(string name, string logo, out string error)
         {
             error = string.Empty;
@@ -92,8 +97,8 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            ExecuteInTransaction(() =>
-                teams.Create(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() }));
+            ExecuteInTransaction(() => teams.Create(new Team { Name = name, Logo = (logo ?? string.Empty).Trim() }));
+            NotifyDataChanged(TeamDataChangeType.TeamAdded, name);
             return true;
         }
 
@@ -103,8 +108,8 @@ namespace EsportsCore.Services
         /// <param name="oldName">Текущее название команды</param>
         /// <param name="newName">Новое название команды</param>
         /// <param name="logo">Новый путь к логотипу</param>
-        /// <param name="error">Текст ошибки, если сохранить не удалось</param>
-        /// <returns>true, если изменения сохранены, иначе false</returns>
+        /// <param name="error">Текст ошибки если сохранить не удалось</param>
+        /// <returns>true, если изменения сохранены иначе false</returns>
         public bool UpdateTeam(string oldName, string newName, string logo, out string error)
         {
             error = string.Empty;
@@ -131,6 +136,7 @@ namespace EsportsCore.Services
             team.Name = newName;
             team.Logo = (logo ?? string.Empty).Trim();
             ExecuteInTransaction(() => teams.Update(team));
+            NotifyDataChanged(TeamDataChangeType.TeamUpdated, team.Name);
             return true;
         }
 
@@ -139,8 +145,8 @@ namespace EsportsCore.Services
         /// </summary>
         /// <param name="teamName">Название команды</param>
         /// <param name="stat">Статистика по карте</param>
-        /// <param name="error">Текст ошибки, если сохранить не удалось</param>
-        /// <returns>true, если статистика сохранена, иначе false</returns>
+        /// <param name="error">Текст ошибки если сохранить не удалось</param>
+        /// <returns>true, если статистика сохранена иначе false</returns>
         public bool SaveMapStat(string teamName, MapStat stat, out string error)
         {
             error = string.Empty;
@@ -157,7 +163,7 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            // если статистика по этой карте уже есть, обновляем ту же запись, иначе добавляем новую
+            // если статистика по этой карте уже есть обновляем ту же запись иначе добавляем новую
             stat.TeamId = team.Id;
             var existing = team.GetMapStat(stat.MapName);
             ExecuteInTransaction(() =>
@@ -172,15 +178,16 @@ namespace EsportsCore.Services
                     stats.Update(stat);
                 }
             });
+            NotifyDataChanged(TeamDataChangeType.MapStatSaved, team.Name);
             return true;
         }
 
         /// <summary>
-        /// Удаляет команду вместе со всей её статистикой
+        /// Удаляет команду вместе со всей еe статистикой
         /// </summary>
         /// <param name="name">Название команды</param>
-        /// <param name="error">Текст ошибки, если удалить не удалось</param>
-        /// <returns>true, если команда удалена, иначе false</returns>
+        /// <param name="error">Текст ошибки если удалить не удалось</param>
+        /// <returns>true, если команда удалена иначе false</returns>
         public bool DeleteTeam(string name, out string error)
         {
             error = string.Empty;
@@ -192,7 +199,7 @@ namespace EsportsCore.Services
                 return false;
             }
 
-            // Удаление статистики и команды фиксируется одной транзакцией.
+            // Удаление статистики и команды фиксируется одной транзакцией
             ExecuteInTransaction(() =>
             {
                 foreach (var stat in stats.ReadAll().Where(s => s.TeamId == team.Id))
@@ -202,6 +209,7 @@ namespace EsportsCore.Services
 
                 teams.Delete(team);
             });
+            NotifyDataChanged(TeamDataChangeType.TeamDeleted, team.Name);
             return true;
         }
 
@@ -231,12 +239,20 @@ namespace EsportsCore.Services
             }
 
             ExecuteInTransaction(() => stats.Delete(stat));
+            NotifyDataChanged(TeamDataChangeType.MapStatDeleted, team.Name);
             return true;
         }
 
         /// <summary>
-        /// Выполняет одну логическую операцию в транзакции.
-        /// При ошибке все изменения этой операции отменяются.
+        /// Уведомляет подписчиков об изменении данных
+        /// </summary>
+        private void NotifyDataChanged(TeamDataChangeType changeType, string teamName)
+        {
+            DataChanged?.Invoke(this, new TeamDataChangedEventArgs(changeType, teamName));
+        }
+
+        /// <summary>
+        /// Выполняет одну логическую операцию в транзакции. При ошибке все изменения этой операции отменяются
         /// </summary>
         private void ExecuteInTransaction(Action action)
         {

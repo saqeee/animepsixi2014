@@ -1,39 +1,65 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace Shared.DTO
 {
-    /// <summary>
-    /// Данные статистики команды на одной карте
-    /// </summary>
-    public class MapStatDTO
+    /// <summary>Хранит статистику команды на карте</summary>
+    public class MapStatDTO : INotifyPropertyChanged
     {
-        /// <summary>
-        /// Название карты
-        /// </summary>
-        public string MapName { get; set; }
+        private string _mapName = string.Empty;
+        private double _winRate;
+        private int _matchesPlayed;
+        private int _roundsWon;
+        private int _roundsLost;
 
-        /// <summary>
-        /// Процент побед команды на карте
-        /// </summary>
-        public double WinRate { get; set; }
+        /// <summary>Сообщает об изменении свойств статистики</summary>
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        /// <summary>
-        /// Количество сыгранных матчей
-        /// </summary>
-        public int MatchesPlayed { get; set; }
+        /// <summary>Название карты</summary>
+        public string MapName
+        {
+            get => _mapName;
+            set => SetField(ref _mapName, value ?? string.Empty);
+        }
 
-        /// <summary>
-        /// Количество выигранных раундов
-        /// </summary>
-        public int RoundsWon { get; set; }
+        /// <summary>Процент побед на карте</summary>
+        public double WinRate
+        {
+            get => _winRate;
+            set => SetField(ref _winRate, value);
+        }
 
-        /// <summary>
-        /// Количество проигранных раундов
-        /// </summary>
-        public int RoundsLost { get; set; }
+        /// <summary>Количество сыгранных матчей</summary>
+        public int MatchesPlayed
+        {
+            get => _matchesPlayed;
+            set => SetField(ref _matchesPlayed, value);
+        }
+
+        /// <summary>Количество выигранных раундов</summary>
+        public int RoundsWon
+        {
+            get => _roundsWon;
+            set => SetField(ref _roundsWon, value);
+        }
+
+        /// <summary>Количество проигранных раундов</summary>
+        public int RoundsLost
+        {
+            get => _roundsLost;
+            set => SetField(ref _roundsLost, value);
+        }
+
+        private void SetField<TValue>(
+            ref TValue field,
+            TValue value,
+            [CallerMemberName] string? propertyName = null)
+        {
+            if (EqualityComparer<TValue>.Default.Equals(field, value))
+                return;
+
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }
-

@@ -1,33 +1,58 @@
-﻿using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 
 namespace Shared.DTO
 {
-    /// <summary>
-    /// Данные всей турнирной сетки
-    /// </summary>
-    public class TournamentBracketDTO
+    /// <summary>Хранит турнирную сетку на восемь команд</summary>
+    public class TournamentBracketDTO : INotifyPropertyChanged
     {
-        /// <summary>
-        /// Четыре матча четвертьфинала
-        /// </summary>
-        public List<TournamentMatchDTO> QuarterFinals { get; set; }
-            = new List<TournamentMatchDTO>();
+        private List<TournamentMatchDTO> _quarterFinals = new List<TournamentMatchDTO>();
+        private List<TournamentMatchDTO> _semiFinals = new List<TournamentMatchDTO>();
+        private TournamentMatchDTO _grandFinal = new TournamentMatchDTO();
+        private string? _championName = string.Empty;
 
-        /// <summary>
-        /// Два матча полуфинала
-        /// </summary>
-        public List<TournamentMatchDTO> SemiFinals { get; set; }
-            = new List<TournamentMatchDTO>();
+        /// <summary>Сообщает об изменении свойств сетки</summary>
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        /// <summary>
-        /// Матч финала.
-        /// </summary>
-        public TournamentMatchDTO GrandFinal { get; set; }
-            = new TournamentMatchDTO();
+        /// <summary>Матчи четвертьфинала</summary>
+        public List<TournamentMatchDTO> QuarterFinals
+        {
+            get => _quarterFinals;
+            set => SetField(ref _quarterFinals, value ?? new List<TournamentMatchDTO>());
+        }
 
-        /// <summary>
-        /// Название победителя всего турнира
-        /// </summary>
-        public string? ChampionName { get; set; }
+        /// <summary>Матчи полуфинала</summary>
+        public List<TournamentMatchDTO> SemiFinals
+        {
+            get => _semiFinals;
+            set => SetField(ref _semiFinals, value ?? new List<TournamentMatchDTO>());
+        }
+
+        /// <summary>Матч финала</summary>
+        public TournamentMatchDTO GrandFinal
+        {
+            get => _grandFinal;
+            set => SetField(ref _grandFinal, value ?? new TournamentMatchDTO());
+        }
+
+        /// <summary>Название чемпиона турнира</summary>
+        public string? ChampionName
+        {
+            get => _championName;
+            set => SetField(ref _championName, value ?? string.Empty);
+        }
+
+        private void SetField<TValue>(
+            ref TValue field,
+            TValue value,
+            [CallerMemberName] string? propertyName = null)
+        {
+            if (EqualityComparer<TValue>.Default.Equals(field, value))
+                return;
+
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }

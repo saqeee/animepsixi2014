@@ -1,0 +1,225 @@
+<views:View x:Class="EsportsWpf.Views.TournamentWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:views="clr-namespace:EsportsWpf.Views"
+            xmlns:controls="clr-namespace:EsportsWpf.Controls"
+            Title="Управление турнирной сеткой"
+            Width="1180" Height="760" MinWidth="900" MinHeight="600"
+            WindowStartupLocation="CenterScreen">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Турнирная сетка" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <controls:ActionButton x:Name="OpenComparisonButton" x:FieldModifier="public"
+                                       Content="Сравнение команд" Padding="12,6" Margin="0,0,8,0" />
+                <controls:ActionButton x:Name="OpenTeamsButton" x:FieldModifier="public"
+                                       Content="Управление командами" Padding="12,6" />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="1.3*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                    <TextBlock Text="Четвертьфиналы" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding QuarterFinals}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" ItemsSource="{Binding TeamAOptions}"
+                                                      SelectedItem="{Binding TeamAName, Mode=TwoWay}" />
+                                            <TextBlock Grid.Column="1" Text="—" Margin="8,0" VerticalAlignment="Center" />
+                                            <ComboBox Grid.Column="2" ItemsSource="{Binding TeamBOptions}"
+                                                      SelectedItem="{Binding TeamBName, Mode=TwoWay}" />
+                                        </Grid>
+                                        <Grid Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding ProbabilityA, StringFormat={}{0:F1}%}" HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#666666" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="True">
+                                                                <Setter Property="Foreground" Value="#B22222" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding TeamAIsWinner}" Value="True">
+                                                                <Setter Property="Foreground" Value="#1B7F3B" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="False">
+                                                                <Setter Property="Foreground" Value="#666666" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="2" Text="{Binding ProbabilityB, StringFormat={}{0:F1}%}" HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#666666" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="True">
+                                                                <Setter Property="Foreground" Value="#B22222" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding TeamAIsWinner}" Value="False">
+                                                                <Setter Property="Foreground" Value="#1B7F3B" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="False">
+                                                                <Setter Property="Foreground" Value="#666666" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="Полуфиналы" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding SemiFinals}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <ComboBox ItemsSource="{Binding TeamAOptions}"
+                                                  SelectedItem="{Binding TeamAName, Mode=TwoWay}" Margin="0,0,0,6" />
+                                        <ComboBox ItemsSource="{Binding TeamBOptions}"
+                                                  SelectedItem="{Binding TeamBName, Mode=TwoWay}" Margin="0,0,0,6" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding ProbabilityA, StringFormat={}{0:F1}%}" HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#666666" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="True">
+                                                                <Setter Property="Foreground" Value="#B22222" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding TeamAIsWinner}" Value="True">
+                                                                <Setter Property="Foreground" Value="#1B7F3B" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="False">
+                                                                <Setter Property="Foreground" Value="#666666" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Text="{Binding ProbabilityB, StringFormat={}{0:F1}%}" HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#666666" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="True">
+                                                                <Setter Property="Foreground" Value="#B22222" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding TeamAIsWinner}" Value="False">
+                                                                <Setter Property="Foreground" Value="#1B7F3B" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding HasPrediction}" Value="False">
+                                                                <Setter Property="Foreground" Value="#666666" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Финал" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" />
+                    <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="4" Padding="8">
+                        <StackPanel DataContext="{Binding GrandFinal}">
+                            <ComboBox ItemsSource="{Binding TeamAOptions}"
+                                      SelectedItem="{Binding TeamAName, Mode=TwoWay}" Margin="0,0,0,6" />
+                            <ComboBox ItemsSource="{Binding TeamBOptions}"
+                                      SelectedItem="{Binding TeamBName, Mode=TwoWay}" Margin="0,0,0,6" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding ProbabilityA, StringFormat={}{0:F1}%}" HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#666666" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasPrediction}" Value="True">
+                                                    <Setter Property="Foreground" Value="#B22222" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding TeamAIsWinner}" Value="True">
+                                                    <Setter Property="Foreground" Value="#1B7F3B" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding HasPrediction}" Value="False">
+                                                    <Setter Property="Foreground" Value="#666666" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Grid.Column="1" Text="{Binding ProbabilityB, StringFormat={}{0:F1}%}" HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#666666" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasPrediction}" Value="True">
+                                                    <Setter Property="Foreground" Value="#B22222" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding TeamAIsWinner}" Value="False">
+                                                    <Setter Property="Foreground" Value="#1B7F3B" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding HasPrediction}" Value="False">
+                                                    <Setter Property="Foreground" Value="#666666" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" Margin="0,12,0,0" FontSize="20" FontWeight="Bold">
+            <Run Text="Чемпион: " /><Run Text="{Binding ChampionName}" />
+        </TextBlock>
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+    </Grid>
+</views:View>
